@@ -1285,6 +1285,154 @@
       }
       .corner { width: 16px; height: 16px; }
     }
+
+    /* ---------- Settings Gear Button, AI Dialog & Email Alert Card ---------- */
+    .gear-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--blue-line);
+      background: rgba(0, 180, 255, 0.08);
+      color: var(--blue-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .gear-btn:hover {
+      transform: rotate(35deg) scale(1.06);
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #fff;
+    }
+    .email-alert-card {
+      width: min(440px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255, 42, 75, 0.12);
+      border: 1px solid var(--red-line);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text);
+      text-align: left;
+      animation: readoutPop 0.42s var(--ease-spring);
+    }
+    .email-alert-card[hidden] { display: none; }
+    .email-alert-meta { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .email-alert-badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+    }
+    .email-alert-close {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .email-alert-close:hover { color: #fff; }
+    .settings-dialog {
+      width: min(420px, 92vw);
+      padding: 0;
+      border: 1px solid var(--blue-line);
+      border-radius: 16px;
+      background: #0a0f1c;
+      color: var(--text);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.85), 0 0 36px -12px rgba(0, 180, 255, 0.55);
+    }
+    .settings-dialog::backdrop {
+      background: rgba(3, 5, 10, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .settings-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 180, 255, 0.18);
+      padding-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+    .settings-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .settings-input, .settings-select {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-line);
+      background: #060913;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .settings-input:focus, .settings-select:focus { border-color: var(--blue); }
+    .settings-note {
+      margin: 0;
+      font-size: 0.73rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .settings-status {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ok);
+    }
+    .settings-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+    .settings-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-line);
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .settings-btn:hover { background: var(--blue); color: #05080f; }
+    .settings-btn--danger {
+      border-color: var(--red-line);
+      background: var(--red-soft);
+      color: var(--red-bright);
+    }
+    .settings-btn--danger:hover { background: var(--red); color: #fff; }
   </style>
 </head>
 <body>
@@ -1330,6 +1478,12 @@
       <div class="top-right">
         <span class="top-stat" id="top-stat">TASKS: 0/0</span>
         <span class="online-label">ONLINE</span>
+        <button type="button" class="gear-btn" id="btn-settings" aria-label="AI Settings" title="Configure Free AI Key (localStorage only)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -1456,6 +1610,13 @@
             <button type="submit" class="cmd-run">Run</button>
           </form>
 
+          <!-- Optional Local Unread Email Alert (populated when served with email_watcher.py) -->
+          <div class="email-alert-card" id="email-alert-card" hidden>
+            <span class="email-alert-badge">MAIL</span>
+            <span class="email-alert-meta" id="email-alert-text">New email</span>
+            <button type="button" class="email-alert-close" id="email-alert-close" aria-label="Dismiss email alert">&times;</button>
+          </div>
+
           <!-- Live Transcript / Response Readout -->
           <div class="cmd-readout" id="cmd-readout" role="status" aria-live="polite">
             <span class="cmd-tag" id="cmd-tag">SYS</span>
@@ -1543,6 +1704,41 @@
       </div>
     </main>
   </div>
+
+  <!-- Free AI Key Settings Modal (stored ONLY in localStorage) -->
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <form class="settings-body" id="settings-form" method="dialog">
+      <div class="settings-head">
+        <span id="settings-title">AI Brain Settings</span>
+        <button type="button" class="email-alert-close" id="settings-close" aria-label="Close settings">&times;</button>
+      </div>
+      <label class="settings-field">
+        <span>Free AI Provider</span>
+        <select class="settings-select" id="setting-provider">
+          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+          <option value="groq">Groq Cloud (llama-3.1-8b-instant)</option>
+        </select>
+      </label>
+      <label class="settings-field">
+        <span>API Key (localStorage only)</span>
+        <input
+          type="password"
+          class="settings-input"
+          id="setting-api-key"
+          placeholder="Paste your free Gemini or Groq key..."
+          autocomplete="off"
+        />
+      </label>
+      <p class="settings-note">
+        Safe for public GitHub Pages: your key is stored strictly inside this browser&rsquo;s <code>localStorage</code> and never committed to code.
+      </p>
+      <div class="settings-status" id="settings-status">Mode: Local Only</div>
+      <div class="settings-actions">
+        <button type="button" class="settings-btn settings-btn--danger" id="settings-clear">Clear Key</button>
+        <button type="submit" class="settings-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     (() => {
@@ -2388,13 +2584,26 @@
           return { wakeOnly: false };
         }
 
-        // 7. System controls / help / greetings
+        // 7. Check synced local unread emails (when served alongside email_watcher.py)
+        if (/\b(?:check\s+my\s+emails?|any\s+new\s+emails?|new\s+emails?|unread\s+emails?|read\s+my\s+emails?|latest\s+emails?|check\s+(?:my\s+)?inbox)\b/.test(lower)) {
+          if (latestEmailState && latestEmailState.unread_count > 0 && latestEmailState.emails?.length) {
+            const top = latestEmailState.emails[0];
+            speakText(`You have ${latestEmailState.unread_count} unread email${latestEmailState.unread_count === 1 ? '' : 's'}, boss. Latest from ${top.from_name}, subject: ${top.subject}.`, { tag: 'MAIL', accentRed: true, force: true });
+          } else if (latestEmailState) {
+            speakText('You have no unread emails right now, boss.', { tag: 'MAIL', force: true });
+          } else {
+            speakText('Local email watcher is not linked on this page. Say open Gmail to view your inbox.', { tag: 'MAIL', force: true });
+          }
+          return { wakeOnly: false };
+        }
+
+        // 8. System controls / help / greetings
         if (/\b(?:replay\s+greeting|greet\s+me)\b/.test(lower)) {
           speakGreeting(true);
           return { wakeOnly: false };
         }
         if (/\b(?:help|what\s+can\s+you\s+do|commands)\b/.test(lower)) {
-          speakText('Try saying Hey Jarvis calculate 25 times 4, add task study Python, read my tasks, who is Anubhav Pandey, what gears do I use, or open GitHub.', { tag: 'HELP', force: true });
+          speakText('Try saying Hey Jarvis calculate 25 times 4, add task study Python, read my tasks, who is Anubhav Pandey, what gears do I use, check my email, or open GitHub.', { tag: 'HELP', force: true });
           return { wakeOnly: false };
         }
         if (/^(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))\b/.test(lower)) {
@@ -2402,9 +2611,282 @@
           return { wakeOnly: false };
         }
 
-        speakText(`Command not matched locally: "${text}". Try math, add task, read my tasks, my bio, what gears do I use, or open GitHub.`, { tag: 'SYS', accentRed: true, force: true });
+        // 9. Optional browser-side Free AI fallback (Gemini or Groq key from localStorage ONLY)
+        if (getSavedAIKey()) {
+          setReadout('AI', 'Thinking...', false, true);
+          queryBrowserAI(text).then((res) => {
+            if (res && res.text) {
+              speakText(res.text, { tag: 'AI', force: true });
+            } else {
+              const detail = (res && res.error) ? res.error : 'Check your API key in Settings (gear icon).';
+              speakText(detail, { tag: 'AI ERR', accentRed: true, force: true });
+            }
+          });
+          return { wakeOnly: false };
+        }
+
+        speakText(`Command not matched locally: "${text}". Tap the gear icon to add a free Gemini or Groq key for open AI answers.`, { tag: 'SYS', accentRed: true, force: true });
         return { wakeOnly: false };
       };
+
+      /* ---------- 7b. Free Browser AI (localStorage Key ONLY — Zero Hardcoded Keys) ---------- */
+      const AI_PROVIDER_KEY = 'jarvis_hud_ai_provider_v1';
+      const AI_API_KEY = 'jarvis_hud_ai_key_v1';
+      const settingsDialog = document.getElementById('settings-dialog');
+      const settingsBtn = document.getElementById('btn-settings');
+      const settingsClose = document.getElementById('settings-close');
+      const settingsForm = document.getElementById('settings-form');
+      const settingProvider = document.getElementById('setting-provider');
+      const settingApiKey = document.getElementById('setting-api-key');
+      const settingsStatus = document.getElementById('settings-status');
+      const settingsClear = document.getElementById('settings-clear');
+
+      const getSavedProvider = () => {
+        try { return localStorage.getItem(AI_PROVIDER_KEY) === 'groq' ? 'groq' : 'gemini'; } catch { return 'gemini'; }
+      };
+      const getSavedAIKey = () => {
+        try { return (localStorage.getItem(AI_API_KEY) || '').trim(); } catch { return ''; }
+      };
+      const syncSettingsStatus = () => {
+        const key = getSavedAIKey();
+        const provider = getSavedProvider();
+        settingsStatus.textContent = key
+          ? `Mode: Active (${provider === 'groq' ? 'Groq Free Tier' : 'Gemini Free Tier'})`
+          : 'Mode: Local Only (no key stored)';
+      };
+
+      const buildBrowserSystemPrompt = () => (
+        `You are Jarvis AI, Anubhav Pandey's personal macOS & mobile voice assistant (Iron Man JARVIS style). ` +
+        `Respond in 1 to 3 concise plain-text spoken sentences (no markdown, asterisks, or emojis). ` +
+        `If asked who created you or who your boss is, reply exactly: "My boss is Anubhav Pandey. He designed and built me." ` +
+        `User profile: ${JARVIS_PROFILE.name}, age ${JARVIS_PROFILE.age}, ${JARVIS_PROFILE.education}, living in ${JARVIS_PROFILE.location}. ` +
+        `Role: ${JARVIS_PROFILE.role} Skills: ${JARVIS_PROFILE.technicalSkills.join(', ')}. ` +
+        `Learning: ${JARVIS_PROFILE.learning.join(', ')}. ` +
+        `Devices: ${JARVIS_PROFILE.gear.devices.join(', ')}. Bikes: ${JARVIS_PROFILE.gear.bikes.join(', ')}. ` +
+        `Projects: ${JARVIS_PROFILE.projects.join(', ')}.`
+      );
+
+      const cleanForSpeech = (str) => String(str || '').replace(/[*_`#>]+/g, '').replace(/\s+/g, ' ').trim();
+
+      const GEMINI_FALLBACK_MODELS = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-1.5-flash',
+        'gemini-flash-latest',
+      ];
+      let cachedGeminiModel = null;
+      let cachedGeminiKeyRef = null;
+
+      const parseApiError = async (resp) => {
+        let detail = resp.statusText || 'Request failed';
+        try {
+          const text = await resp.text();
+          if (text) {
+            try {
+              const json = JSON.parse(text);
+              detail = json?.error?.message || json?.message || text.slice(0, 180);
+            } catch {
+              detail = text.slice(0, 180);
+            }
+          }
+        } catch {}
+        return `HTTP ${resp.status}: ${detail}`;
+      };
+
+      const scoreGeminiModel = (name) => {
+        const lower = name.toLowerCase();
+        if (!lower.includes('flash')) return -1;
+        if (/(image|audio|tts|embedding|live|vision|lite-preview|learnlm|robotics|computer-use)/.test(lower)) return -1;
+        let score = 10;
+        if (lower.includes('2.5-flash')) score = 100;
+        else if (lower.includes('2.0-flash')) score = 85;
+        else if (lower.includes('1.5-flash')) score = 70;
+        else if (lower.includes('flash-latest')) score = 65;
+        if (lower.includes('lite')) score -= 5;
+        if (lower.includes('preview') || lower.includes('exp')) score -= 12;
+        return score;
+      };
+
+      const discoverGeminiModels = async (key) => {
+        try {
+          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+            method: 'GET',
+            headers: { 'x-goog-api-key': key },
+          });
+          if (!resp.ok) return { models: [], error: await parseApiError(resp) };
+          const data = await resp.json();
+          const list = Array.isArray(data?.models) ? data.models : [];
+          const ranked = list
+            .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => ({ id: String(m.name || '').replace(/^models\//, ''), score: scoreGeminiModel(String(m.name || '')) }))
+            .filter((item) => item.id && item.score >= 0)
+            .sort((a, b) => b.score - a.score)
+            .map((item) => item.id);
+          return { models: ranked, error: null };
+        } catch (err) {
+          return { models: [], error: err?.message || 'Network error while listing Gemini models' };
+        }
+      };
+
+      const callGeminiGenerate = async (key, modelId, sysPrompt, question, useThinkingBudget) => {
+        const genConfig = { temperature: 0.6, maxOutputTokens: 220 };
+        if (useThinkingBudget && modelId.includes('2.5')) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+        return fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: question }] }],
+              generationConfig: genConfig,
+            }),
+          }
+        );
+      };
+
+      const queryBrowserAI = async (question) => {
+        const key = getSavedAIKey();
+        const provider = getSavedProvider();
+        if (!key) return { text: null, error: 'No API key saved in Settings.' };
+        const sysPrompt = buildBrowserSystemPrompt();
+        try {
+          if (provider === 'groq') {
+            const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+              body: JSON.stringify({
+                model: 'llama-3.1-8b-instant',
+                messages: [
+                  { role: 'system', content: sysPrompt },
+                  { role: 'user', content: question },
+                ],
+                temperature: 0.6,
+                max_tokens: 180,
+              }),
+            });
+            if (!resp.ok) {
+              return { text: null, error: `Groq ${await parseApiError(resp)}` };
+            }
+            const data = await resp.json();
+            const reply = cleanForSpeech(data?.choices?.[0]?.message?.content);
+            return reply ? { text: reply, model: 'llama-3.1-8b-instant', error: null } : { text: null, error: 'Groq returned an empty reply.' };
+          }
+
+          // Build candidate list: cached working model -> discovered Flash models -> static fallbacks
+          if (cachedGeminiKeyRef !== key) {
+            cachedGeminiModel = null;
+            cachedGeminiKeyRef = key;
+          }
+          const candidates = [];
+          const pushUnique = (id) => { if (id && !candidates.includes(id)) candidates.push(id); };
+          if (cachedGeminiModel) pushUnique(cachedGeminiModel);
+
+          const discovered = await discoverGeminiModels(key);
+          discovered.models.forEach(pushUnique);
+          GEMINI_FALLBACK_MODELS.forEach(pushUnique);
+
+          let lastError = discovered.error ? `Gemini ${discovered.error}` : 'No available Gemini Flash model found.';
+          for (const modelId of candidates) {
+            let resp = await callGeminiGenerate(key, modelId, sysPrompt, question, true);
+            // Retry cleanly without thinkingConfig if the model rejects that parameter
+            if (resp.status === 400 && modelId.includes('2.5')) {
+              resp = await callGeminiGenerate(key, modelId, sysPrompt, question, false);
+            }
+            if (resp.ok) {
+              const data = await resp.json();
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const reply = cleanForSpeech(parts.map((p) => p.text || '').join(' '));
+              if (reply) {
+                cachedGeminiModel = modelId;
+                return { text: reply, model: modelId, error: null };
+              }
+              lastError = `Gemini (${modelId}) returned an empty response.`;
+              continue;
+            }
+            const errMsg = await parseApiError(resp);
+            lastError = `Gemini (${modelId}) ${errMsg}`;
+            // Only keep walking the fallback chain on 404 / model-unavailable errors
+            if (resp.status !== 404) {
+              return { text: null, error: lastError };
+            }
+          }
+          return { text: null, error: lastError };
+        } catch (err) {
+          return { text: null, error: `AI request failed: ${err?.message || 'Network error'}` };
+        }
+      };
+
+      if (settingsBtn && settingsDialog) {
+        syncSettingsStatus();
+        settingsBtn.addEventListener('click', () => {
+          settingProvider.value = getSavedProvider();
+          settingApiKey.value = getSavedAIKey();
+          syncSettingsStatus();
+          if (typeof settingsDialog.showModal === 'function') settingsDialog.showModal();
+          else settingsDialog.setAttribute('open', '');
+        });
+        settingsClose.addEventListener('click', () => settingsDialog.close());
+        settingsDialog.addEventListener('click', (e) => {
+          if (e.target === settingsDialog) settingsDialog.close();
+        });
+        settingsForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          try {
+            localStorage.setItem(AI_PROVIDER_KEY, settingProvider.value);
+            localStorage.setItem(AI_API_KEY, settingApiKey.value.trim());
+          } catch {}
+          syncSettingsStatus();
+          setReadout('AI', settingApiKey.value.trim() ? `Saved ${settingProvider.value.toUpperCase()} key locally in browser.` : 'AI key cleared — running locally.');
+          settingsDialog.close();
+        });
+        settingsClear.addEventListener('click', () => {
+          try { localStorage.removeItem(AI_API_KEY); } catch {}
+          settingApiKey.value = '';
+          syncSettingsStatus();
+          setReadout('AI', 'API key removed from browser localStorage.');
+        });
+      }
+
+      /* ---------- 7c. Optional Local Email Alert Card (reads ./latest_emails.json over HTTP) ---------- */
+      const emailAlertCard = document.getElementById('email-alert-card');
+      const emailAlertText = document.getElementById('email-alert-text');
+      const emailAlertClose = document.getElementById('email-alert-close');
+      let latestEmailState = null;
+      let dismissedEmailId = null;
+
+      if (emailAlertClose) {
+        emailAlertClose.addEventListener('click', () => {
+          if (latestEmailState?.emails?.[0]?.id) dismissedEmailId = latestEmailState.emails[0].id;
+          emailAlertCard.hidden = true;
+        });
+      }
+
+      const pollLatestEmails = async () => {
+        if (!/^https?:$/i.test(window.location.protocol)) return;
+        try {
+          const resp = await fetch('./latest_emails.json', { cache: 'no-store' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (!data || !Array.isArray(data.emails)) return;
+          latestEmailState = data;
+          const top = data.emails[0];
+          if (data.unread_count > 0 && top && top.id !== dismissedEmailId) {
+            emailAlertText.textContent = `${top.from_name}: ${top.subject} (${data.unread_count} unread)`;
+            emailAlertCard.hidden = false;
+          } else {
+            emailAlertCard.hidden = true;
+          }
+        } catch {
+          // Silent when latest_emails.json is absent (e.g. GitHub Pages)
+        }
+      };
+      pollLatestEmails();
+      window.setInterval(pollLatestEmails, 45000);
 
       /* ---------- 8. Web Speech API Voice Command & Continuous Wake Mode ---------- */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;

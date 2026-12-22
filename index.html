@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jarvis AI" />
+  <meta name="description" content="Jarvis AI — Red & Blue Technical Command HUD with Voice Portal, Safe Math, Task Read-Aloud, and Local Bio Knowledge." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2307090f'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%2300b4ff' stroke-width='6' stroke-dasharray='76 34'/%3E%3Ccircle cx='64' cy='64' r='31' fill='none' stroke='%23ff2a4b' stroke-width='5' stroke-dasharray='48 26'/%3E%3Ccircle cx='64' cy='64' r='14' fill='%2300b4ff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307090f'/%3E%3Ccircle cx='90' cy='90' r='60' fill='none' stroke='%2300b4ff' stroke-width='8' stroke-dasharray='104 46'/%3E%3Ccircle cx='90' cy='90' r='42' fill='none' stroke='%23ff2a4b' stroke-width='7' stroke-dasharray='66 36'/%3E%3Ccircle cx='90' cy='90' r='19' fill='%2300b4ff'/%3E%3C/svg%3E" />
+  <title>J.A.R.V.I.S. // MK-IX HUD</title>
+  <style>
+    /* ========================================================================
+       J.A.R.V.I.S. // MK-IX OBSIDIAN + ELECTRIC BLUE & CRIMSON RED HUD
+       Single-file, zero external dependencies, desktop + iPhone PWA ready.
+       ======================================================================== */
+    :root {
+      --bg: #07090f;
+      --bg-elev: #0b101b;
+      --panel: rgba(9, 13, 24, 0.72);
+      --panel-alt: rgba(7, 10, 19, 0.84);
+      --blue: #00b4ff;
+      --blue-bright: #67d8ff;
+      --blue-line: rgba(0, 180, 255, 0.30);
+      --blue-soft: rgba(0, 180, 255, 0.14);
+      --red: #ff2a4b;
+      --red-bright: #ff6b81;
+      --red-line: rgba(255, 42, 75, 0.38);
+      --red-soft: rgba(255, 42, 75, 0.14);
+      --text: #eef6ff;
+      --muted: rgba(178, 206, 232, 0.64);
+      --ok: #2ef2a5;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 64% 58% at 18% 18%, rgba(0, 180, 255, 0.13) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 54% at 86% 84%, rgba(255, 42, 75, 0.13) 0%, transparent 62%),
+        radial-gradient(ellipse 75% 65% at 50% 48%, #0d1322 0%, #090c14 54%, var(--bg) 100%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-size-adjust: 100%;
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Technical Grid, Scanlines & Dual-Tone Corner Reticles ---------- */
+    .hud-grid {
+      position: fixed;
+      inset: -48px;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(0, 180, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 180, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 42, 75, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 75, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+      mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+      animation: gridDrift 32s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(48px, 48px, 0); }
+    }
+
+    .hud-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 180, 255, 0.018) 0px,
+        rgba(0, 180, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 0.65;
+    }
+
+    .hud-sweep {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 15vh;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 180, 255, 0.055) 45%,
+        rgba(255, 42, 75, 0.04) 55%,
+        transparent 100%
+      );
+      animation: scanSweep 7s linear infinite;
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateY(-20vh); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(115vh); opacity: 0; }
+    }
+
+    .corner {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      z-index: 4;
+      pointer-events: none;
+      border-style: solid;
+    }
+    .corner--tl { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); border-color: rgba(0, 180, 255, 0.72); border-width: 2px 0 0 2px; }
+    .corner--tr { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); border-color: rgba(255, 42, 75, 0.72); border-width: 2px 2px 0 0; }
+    .corner--bl { bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); border-color: rgba(255, 42, 75, 0.72); border-width: 0 0 2px 2px; }
+    .corner--br { bottom: max(10px, env(safe-area-inset-bottom)); right: max(10px, env(safe-area-inset-right)); border-color: rgba(0, 180, 255, 0.72); border-width: 0 2px 2px 0; }
+
+    /* ========================================================================
+       1. 2-SECOND CINEMATIC BOOT-UP OVERLAY
+       ======================================================================== */
+    .boot-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background:
+        radial-gradient(circle at 38% 42%, rgba(0, 180, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 64% 60%, rgba(255, 42, 75, 0.14) 0%, transparent 48%),
+        #05070c;
+      overflow: hidden;
+      transition: opacity 0.52s var(--ease-out), visibility 0.52s ease;
+    }
+
+    .boot-overlay.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--blue), #ffffff, var(--red), transparent);
+      box-shadow: 0 0 26px 4px rgba(0, 180, 255, 0.55), 0 0 38px 6px rgba(255, 42, 75, 0.42);
+      animation: bootScan 1.9s ease-in-out infinite;
+    }
+
+    @keyframes bootScan {
+      0% { top: 8%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 92%; opacity: 0; }
+    }
+
+    .boot-core {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: grid;
+      place-items: center;
+    }
+
+    .boot-core svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .boot-spin-a { transform-origin: 50% 50%; animation: spin 1.9s linear infinite; }
+    .boot-spin-b { transform-origin: 50% 50%; animation: spinReverse 1.35s linear infinite; }
+
+    .boot-pct {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.9), 0 0 26px rgba(255, 42, 75, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .boot-status {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.72);
+    }
+
+    .boot-status.is-alert {
+      color: var(--red-bright);
+      text-shadow: 0 0 14px rgba(255, 42, 75, 0.78);
+    }
+
+    .boot-status.is-online {
+      color: var(--ok);
+      text-shadow: 0 0 18px rgba(46, 242, 165, 0.85);
+    }
+
+    .boot-bar {
+      width: min(340px, 78vw);
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(0, 180, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .boot-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--blue), var(--ok));
+      box-shadow: 0 0 18px var(--blue);
+      animation: bootFill 1.85s var(--ease-out) forwards;
+    }
+
+    @keyframes bootFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* ========================================================================
+       2. MAIN FULL-VIEWPORT COCKPIT SHELL
+       ======================================================================== */
+    .hud-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100dvh;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 13px;
+      opacity: 0;
+      transform: scale(0.988);
+      transition: opacity 0.55s var(--ease-out) 0.06s, transform 0.55s var(--ease-out) 0.06s;
+    }
+
+    body.is-ready .hud-shell {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Top Bar */
+    .hud-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--blue-line);
+      border-right-color: var(--red-line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        -10px 0 32px -24px rgba(0, 180, 255, 0.55),
+        10px 0 32px -24px rgba(255, 42, 75, 0.52),
+        inset 0 1px 0 rgba(0, 180, 255, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .top-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--blue-bright);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .top-brand .brand-tag {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-line);
+      color: var(--red-bright);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 10px var(--blue);
+      animation: ledPulse 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .led--red {
+      background: var(--red);
+      box-shadow: 0 0 11px var(--red);
+    }
+
+    .led--ok {
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .top-mid {
+      color: var(--muted);
+      font-size: 0.67rem;
+      white-space: nowrap;
+    }
+
+    .top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .top-stat {
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(0, 180, 255, 0.08);
+      border: 1px solid rgba(0, 180, 255, 0.24);
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    /* Main 3-Column Grid */
+    .hud-main {
+      display: grid;
+      grid-template-columns: minmax(238px, 0.84fr) minmax(360px, 1.32fr) minmax(275px, 0.98fr);
+      gap: 13px;
+      min-height: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-height: 0;
+    }
+
+    .panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 15px;
+      border-radius: 15px;
+      background: var(--panel);
+      border: 1px solid var(--blue-line);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 20px 44px -26px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(0, 180, 255, 0.14);
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0, 180, 255, 0.72) 0%, rgba(0, 180, 255, 0.2) 55%, rgba(255, 42, 75, 0.65) 100%);
+      pointer-events: none;
+    }
+
+    .panel.is-flash {
+      border-color: var(--red);
+      box-shadow: 0 0 28px -8px rgba(255, 42, 75, 0.65), inset 0 0 16px rgba(255, 42, 75, 0.12);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(0, 180, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+
+    .panel-head-meta {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.62rem;
+    }
+
+    .panel-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .head-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--red-line);
+      background: var(--red-soft);
+      color: var(--red-bright);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .head-mini-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    /* ---------- LEFT: Profile Card ---------- */
+    .profile-card {
+      align-items: center;
+      text-align: center;
+      padding: 16px 14px 14px;
+      background:
+        radial-gradient(circle at 28% 20%, rgba(0, 180, 255, 0.12), transparent 55%),
+        radial-gradient(circle at 76% 80%, rgba(255, 42, 75, 0.11), transparent 55%),
+        var(--panel);
+      flex-shrink: 0;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 11px;
+    }
+
+    .avatar-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(0, 180, 255, 0.65);
+      border-right-color: rgba(255, 42, 75, 0.72);
+      border-bottom-color: rgba(255, 42, 75, 0.5);
+      animation: spin 18s linear infinite;
+    }
+
+    .avatar-ring::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: -8px 0 24px -4px rgba(0, 180, 255, 0.42), 8px 0 24px -4px rgba(255, 42, 75, 0.36);
+      pointer-events: none;
+    }
+
+    .avatar-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 2px solid var(--blue);
+      background: #0b1120;
+    }
+
+    .avatar-fallback {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.32), rgba(255, 42, 75, 0.32));
+      border: 2px solid var(--blue);
+    }
+
+    .profile-name {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(0, 180, 255, 0.42);
+    }
+
+    .profile-role {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      line-height: 1.35;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(46, 242, 165, 0.11);
+      border: 1px solid rgba(46, 242, 165, 0.4);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ok);
+    }
+
+    .bio-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-line);
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .bio-btn:hover {
+      background: var(--blue);
+      color: #04070d;
+      border-color: var(--blue);
+    }
+
+    /* ---------- LEFT: Quick-Launch Links ---------- */
+    .links-panel { flex: 1; min-height: 0; }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .hud-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(0, 180, 255, 0.045);
+      border: 1px solid rgba(0, 180, 255, 0.2);
+      transition: transform 0.22s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hud-link:nth-child(even) {
+      background: rgba(255, 42, 75, 0.038);
+      border-color: rgba(255, 42, 75, 0.2);
+    }
+
+    .hud-link:hover {
+      transform: translateX(4px);
+      background: rgba(0, 180, 255, 0.12);
+      border-color: var(--blue);
+      box-shadow: 0 0 18px -8px rgba(0, 180, 255, 0.65);
+    }
+
+    .hud-link:nth-child(even):hover {
+      background: rgba(255, 42, 75, 0.12);
+      border-color: var(--red);
+      box-shadow: 0 0 18px -8px rgba(255, 42, 75, 0.65);
+    }
+
+    .link-icon {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--blue-bright);
+      background: rgba(0, 180, 255, 0.1);
+      border: 1px solid rgba(0, 180, 255, 0.28);
+    }
+
+    .hud-link:nth-child(even) .link-icon {
+      color: var(--red-bright);
+      background: rgba(255, 42, 75, 0.1);
+      border-color: rgba(255, 42, 75, 0.3);
+    }
+
+    .link-meta { display: flex; flex-direction: column; min-width: 0; }
+    .link-name { font-size: 0.85rem; font-weight: 600; line-height: 1.15; }
+    .link-sub { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link-arrow { margin-left: auto; font-size: 0.86rem; color: rgba(0, 180, 255, 0.62); }
+    .hud-link:nth-child(even) .link-arrow { color: rgba(255, 42, 75, 0.66); }
+
+    /* ---------- CENTER: Arc-Reactor Core + Voice Command Portal ---------- */
+    .core-panel {
+      flex: 1.28;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 9px;
+      background:
+        radial-gradient(circle at 36% 38%, rgba(0, 180, 255, 0.11) 0%, transparent 56%),
+        radial-gradient(circle at 68% 60%, rgba(255, 42, 75, 0.10) 0%, transparent 56%),
+        var(--panel);
+    }
+
+    .reactor-stage {
+      position: relative;
+      width: min(198px, 46vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .reactor-halo {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 180, 255, 0.32) 0%, rgba(255, 42, 75, 0.18) 46%, transparent 72%);
+      filter: blur(24px);
+      animation: coreBreathe 3.8s ease-in-out infinite;
+      transition: background 0.3s ease;
+    }
+
+    body.is-listening .reactor-halo {
+      background: radial-gradient(circle, rgba(255, 42, 75, 0.56) 0%, rgba(0, 180, 255, 0.12) 52%, transparent 74%);
+    }
+
+    .reactor-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ring-outer { transform-origin: 50% 50%; animation: spin 24s linear infinite; }
+    .ring-mid { transform-origin: 50% 50%; animation: spinReverse 14s linear infinite; }
+    .ring-inner { transform-origin: 50% 50%; animation: spin 8s linear infinite; }
+
+    .reactor-heart {
+      position: relative;
+      z-index: 3;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(0, 180, 255, 0.32) 0%, rgba(10, 14, 26, 0.96) 72%);
+      border: 1.5px solid rgba(0, 180, 255, 0.85);
+      box-shadow: 0 0 28px rgba(0, 180, 255, 0.48), 0 0 46px rgba(255, 42, 75, 0.24), inset 0 0 18px rgba(0, 180, 255, 0.28);
+      animation: coreBreathe 3.2s ease-in-out infinite;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    body.is-listening .reactor-heart {
+      background: radial-gradient(circle, rgba(255, 42, 75, 0.42) 0%, rgba(18, 6, 12, 0.96) 72%);
+      border-color: var(--red);
+      animation: coreListenPulse 0.8s ease-in-out infinite;
+    }
+
+    .wave-eq { display: flex; align-items: center; gap: 3px; height: 28px; }
+    .wave-eq i {
+      display: block;
+      width: 3px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--blue) 58%, var(--red) 100%);
+      box-shadow: 0 0 9px var(--blue);
+      animation: waveIdle 2s ease-in-out infinite;
+    }
+    .wave-eq i:nth-child(2) { animation-delay: 0.16s; }
+    .wave-eq i:nth-child(3) { animation-delay: 0.32s; }
+    .wave-eq i:nth-child(4) { animation-delay: 0.48s; }
+    .wave-eq i:nth-child(5) { animation-delay: 0.64s; }
+    .wave-eq i:nth-child(6) { animation-delay: 0.35s; }
+    .wave-eq i:nth-child(7) { animation-delay: 0.1s; }
+
+    body.is-listening .wave-eq i {
+      background: linear-gradient(180deg, #ffe4e9 0%, var(--red) 62%, #8b0c22 100%);
+      box-shadow: 0 0 11px var(--red);
+      animation: waveSpeak 0.36s ease-in-out infinite;
+    }
+
+    @keyframes waveIdle { 0%, 100% { height: 6px; opacity: 0.55; } 50% { height: 15px; opacity: 0.95; } }
+    @keyframes waveSpeak { 0%, 100% { height: 7px; opacity: 0.8; } 50% { height: 26px; opacity: 1; } }
+    @keyframes coreBreathe { 0%, 100% { transform: scale(0.96); opacity: 0.86; } 50% { transform: scale(1.04); opacity: 1; } }
+    @keyframes coreSpeakPulse {
+      0%, 100% { transform: scale(0.98); box-shadow: 0 0 34px rgba(0, 180, 255, 0.58), 0 0 54px rgba(255, 42, 75, 0.35), inset 0 0 20px rgba(0, 180, 255, 0.36); }
+      50% { transform: scale(1.09); box-shadow: 0 0 58px rgba(0, 180, 255, 0.92), 0 0 76px rgba(255, 42, 75, 0.52), inset 0 0 30px rgba(0, 180, 255, 0.7); }
+    }
+    @keyframes coreListenPulse {
+      0%, 100% { transform: scale(0.98); box-shadow: 0 0 34px rgba(255, 42, 75, 0.7), inset 0 0 22px rgba(255, 42, 75, 0.45); }
+      50% { transform: scale(1.11); box-shadow: 0 0 64px rgba(255, 42, 75, 0.98), inset 0 0 32px rgba(255, 42, 75, 0.72); }
+    }
+    @keyframes coreSpringBounce {
+      0% { transform: scale(0.84); }
+      45% { transform: scale(1.16); }
+      72% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    @keyframes taskPopIn {
+      0% { opacity: 0; transform: scale(0.68) translateY(-10px); border-color: var(--red); box-shadow: 0 0 20px rgba(255, 42, 75, 0.6); }
+      65% { opacity: 1; transform: scale(1.04) translateY(0); border-color: var(--blue); box-shadow: 0 0 18px rgba(0, 180, 255, 0.55); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes readoutPop {
+      0% { transform: scale(0.94) translateY(4px); }
+      60% { transform: scale(1.02) translateY(0); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .reactor-stage.is-bouncing {
+      animation: coreSpringBounce 0.52s var(--ease-spring);
+    }
+
+    .cmd-readout.is-pop {
+      animation: readoutPop 0.4s var(--ease-spring);
+    }
+
+    body.is-speaking .ring-outer { animation-duration: 4.5s; }
+    body.is-speaking .ring-mid { animation-duration: 2.6s; }
+    body.is-speaking .ring-inner { animation-duration: 1.7s; }
+    body.is-speaking .reactor-heart { animation: coreSpeakPulse 0.6s ease-in-out infinite; }
+    body.is-speaking .wave-eq i { animation: waveSpeak 0.4s ease-in-out infinite; }
+
+    body.is-listening .ring-outer { animation-duration: 3.2s; }
+    body.is-listening .ring-mid { animation-duration: 1.9s; }
+    body.is-listening .ring-inner { animation-duration: 1.2s; }
+
+    .core-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      text-shadow: 0 0 12px rgba(0, 180, 255, 0.65);
+    }
+
+    body.is-listening .core-status {
+      color: var(--red-bright);
+      text-shadow: 0 0 14px rgba(255, 42, 75, 0.85);
+    }
+
+    /* Prominent Voice Command (Mic) Button */
+    .mic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: min(320px, 100%);
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1.5px solid var(--red);
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.24), rgba(0, 180, 255, 0.16));
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 24px -8px rgba(255, 42, 75, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .mic-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.4), rgba(0, 180, 255, 0.24));
+      box-shadow: 0 0 32px -6px rgba(255, 42, 75, 0.92), 0 0 18px -6px rgba(0, 180, 255, 0.65);
+    }
+
+    .mic-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mic-btn.is-listening {
+      background: linear-gradient(135deg, var(--red), #b8112d);
+      border-color: #ff8aa0;
+      animation: micPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 42, 75, 0.7), 0 0 0 0 rgba(255, 42, 75, 0.55); }
+      50% { box-shadow: 0 0 34px rgba(255, 42, 75, 0.95), 0 0 0 10px rgba(255, 42, 75, 0); }
+    }
+
+    .cmd-form {
+      display: flex;
+      gap: 7px;
+      width: min(440px, 100%);
+    }
+
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--blue-line);
+      background: rgba(5, 8, 16, 0.85);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      outline: none;
+    }
+
+    .cmd-input::placeholder { color: rgba(178, 206, 232, 0.38); }
+    .cmd-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.18); }
+
+    .cmd-run {
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .cmd-run:hover { background: var(--blue); color: #05080f; }
+
+    .cmd-readout {
+      width: min(440px, 100%);
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(4, 7, 15, 0.82);
+      border: 1px solid rgba(0, 180, 255, 0.22);
+      border-left: 3px solid var(--blue);
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.45;
+      color: var(--text);
+      min-height: 3.1em;
+      max-height: 5.8em;
+      overflow-y: auto;
+    }
+
+    .cmd-readout.is-red { border-left-color: var(--red); }
+
+    .cmd-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .cmd-readout.is-red .cmd-tag {
+      background: var(--red-soft);
+      color: var(--red-bright);
+    }
+
+    .core-controls {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(0, 180, 255, 0.06);
+      border: 1px solid rgba(0, 180, 255, 0.26);
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pill-btn:hover { background: rgba(0, 180, 255, 0.16); color: #fff; }
+    .pill-btn--primary { background: rgba(0, 180, 255, 0.18); color: var(--blue-bright); box-shadow: inset 0 0 0 1px rgba(0, 180, 255, 0.42); }
+    .pill-btn--muted { color: var(--red-bright); background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--red-line); }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      width: min(440px, 100%);
+    }
+
+    .chip-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 180, 255, 0.22);
+      background: rgba(0, 180, 255, 0.06);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      cursor: pointer;
+      transition: transform 0.28s var(--ease-spring), color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      color: #fff;
+      border-color: var(--red);
+      background: var(--red-soft);
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pill-btn--wake-on {
+      color: #fff;
+      background: rgba(255, 42, 75, 0.28);
+      box-shadow: inset 0 0 0 1px var(--red), 0 0 14px -4px rgba(255, 42, 75, 0.72);
+    }
+
+    /* ---------- CENTER BOTTOM: Quick Notepad (Auto-Save) ---------- */
+    .notes-panel {
+      flex: 0.72;
+      min-height: 145px;
+    }
+
+    .notes-area {
+      flex: 1;
+      width: 100%;
+      min-height: 82px;
+      resize: none;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 180, 255, 0.22);
+      background: rgba(4, 7, 15, 0.8);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .notes-area::placeholder { color: rgba(178, 206, 232, 0.34); }
+    .notes-area:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.15); }
+
+    .notes-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+
+    .save-badge { color: var(--ok); }
+
+    /* ---------- RIGHT: Live Clock ---------- */
+    .clock-panel {
+      padding: 13px 15px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(0, 180, 255, 0.11), transparent 60%),
+        radial-gradient(circle at 82% 100%, rgba(255, 42, 75, 0.1), transparent 60%),
+        var(--panel);
+      flex-shrink: 0;
+    }
+
+    .clock-time {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 2.8vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(0, 180, 255, 0.52);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-sec { font-size: 0.44em; color: var(--red-bright); min-width: 1.8em; text-align: left; }
+    .clock-ampm { font-size: 0.36em; letter-spacing: 0.1em; color: var(--muted); }
+    .clock-date { margin-top: 6px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--blue-bright); }
+
+    /* ---------- RIGHT: Mini Interactive Calendar ---------- */
+    .cal-panel { flex-shrink: 0; padding: 12px 14px; }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .cal-month-btn {
+      background: none;
+      border: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      cursor: pointer;
+    }
+
+    .cal-month-btn:hover { text-decoration: underline; }
+
+    .cal-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 180, 255, 0.28);
+      background: rgba(0, 180, 255, 0.07);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cal-arrow:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .cal-dow { font-size: 0.59rem; color: var(--muted); padding: 2px 0; letter-spacing: 0.06em; }
+    .cal-day { font-size: 0.69rem; padding: 4px 0; border-radius: 6px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cal-day.is-dim { color: rgba(178, 206, 232, 0.22); }
+
+    .cal-day.is-today {
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--blue), var(--red));
+      box-shadow: 0 0 12px rgba(0, 180, 255, 0.65), 0 0 18px rgba(255, 42, 75, 0.45);
+    }
+
+    /* ---------- RIGHT: Today's Tasks ---------- */
+    .tasks-panel { flex: 1; min-height: 0; }
+
+    .task-form { display: flex; gap: 7px; margin-bottom: 9px; }
+
+    .task-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 180, 255, 0.28);
+      background: rgba(4, 7, 15, 0.84);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .task-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.16); }
+    .task-input::placeholder { color: rgba(178, 206, 232, 0.36); }
+
+    .task-add {
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .task-add:hover { background: var(--blue); color: #05080f; }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 2px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .task-list::-webkit-scrollbar,
+    .links-list::-webkit-scrollbar,
+    .cmd-readout::-webkit-scrollbar { width: 4px; }
+    .task-list::-webkit-scrollbar-thumb,
+    .links-list::-webkit-scrollbar-thumb,
+    .cmd-readout::-webkit-scrollbar-thumb { background: rgba(0, 180, 255, 0.32); border-radius: 99px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(0, 180, 255, 0.045);
+      border: 1px solid rgba(0, 180, 255, 0.18);
+      transition: transform 0.26s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .task-item.is-new {
+      animation: taskPopIn 0.48s var(--ease-spring) both;
+    }
+
+    .task-check { width: 15px; height: 15px; accent-color: var(--red); cursor: pointer; flex-shrink: 0; }
+    .task-text { flex: 1; min-width: 0; font-size: 0.81rem; word-break: break-word; }
+    .task-item.is-done .task-text { color: var(--muted); text-decoration: line-through; opacity: 0.62; }
+
+    .task-del {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .task-del:hover { background: rgba(255, 42, 75, 0.25); color: #fff; }
+
+    .task-empty {
+      padding: 12px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      border: 1px dashed rgba(0, 180, 255, 0.24);
+      border-radius: 9px;
+    }
+
+    .task-footer {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(0, 180, 255, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    .clear-btn { background: none; border: 0; padding: 0; color: var(--red-bright); font-family: var(--font-mono); font-size: 0.64rem; cursor: pointer; }
+    .clear-btn:hover { text-decoration: underline; }
+
+    /* ---------- Responsive / iPhone Safari Layout ---------- */
+    @media (max-width: 1080px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100%;
+      }
+      .hud-shell {
+        height: auto;
+        min-height: 100dvh;
+      }
+      .hud-main {
+        grid-template-columns: 1fr;
+      }
+      .col--center { order: -1; }
+      .top-mid { display: none; }
+      .task-list { max-height: 260px; }
+      .notes-area { min-height: 130px; }
+    }
+
+    @media (max-width: 600px) {
+      .hud-shell {
+        padding:
+          max(10px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(18px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .hud-topbar {
+        padding: 8px 11px;
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+      }
+      .top-right .online-label { display: none; }
+      .panel { padding: 13px 12px; border-radius: 14px; }
+      .reactor-stage { width: 156px; }
+      .reactor-heart { width: 66px; height: 66px; }
+      .mic-btn {
+        min-height: 46px;
+        font-size: 0.74rem;
+      }
+      .cmd-input, .task-input, .notes-area {
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      }
+      .cmd-run, .task-add, .pill-btn, .head-mini-btn {
+        min-height: 38px;
+      }
+      .corner { width: 16px; height: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-grid" aria-hidden="true"></div>
+  <div class="hud-scanlines" aria-hidden="true"></div>
+  <div class="hud-sweep" aria-hidden="true"></div>
+
+  <div class="corner corner--tl" aria-hidden="true"></div>
+  <div class="corner corner--tr" aria-hidden="true"></div>
+  <div class="corner corner--bl" aria-hidden="true"></div>
+  <div class="corner corner--br" aria-hidden="true"></div>
+
+  <!-- 2-Second Cinematic Boot-Up Sequence -->
+  <div class="boot-overlay" id="boot-overlay" role="status" aria-live="polite">
+    <div class="boot-scanline" aria-hidden="true"></div>
+    <div class="boot-core">
+      <svg viewBox="0 0 170 170" aria-hidden="true">
+        <g class="boot-spin-a">
+          <circle cx="85" cy="85" r="76" fill="none" stroke="rgba(0,180,255,0.18)" stroke-width="2" />
+          <circle cx="85" cy="85" r="76" fill="none" stroke="#00b4ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="116 140" />
+          <circle cx="85" cy="85" r="76" fill="none" stroke="#ff2a4b" stroke-width="3" stroke-linecap="round" stroke-dasharray="44 212" stroke-dashoffset="-145" />
+        </g>
+        <g class="boot-spin-b">
+          <circle cx="85" cy="85" r="56" fill="none" stroke="rgba(255,42,75,0.56)" stroke-width="1.8" stroke-dasharray="10 12" />
+          <circle cx="85" cy="85" r="46" fill="none" stroke="rgba(0,180,255,0.45)" stroke-width="1.2" stroke-dasharray="4 8" />
+        </g>
+      </svg>
+      <span class="boot-pct" id="boot-pct">0%</span>
+    </div>
+    <div class="boot-status" id="boot-status">INITIALIZING...</div>
+    <div class="boot-bar" aria-hidden="true"><div class="boot-bar-fill"></div></div>
+  </div>
+
+  <!-- Main Cockpit HUD -->
+  <div class="hud-shell">
+    <header class="hud-topbar">
+      <div class="top-brand">
+        <span class="led" aria-hidden="true"></span>
+        <span>J.A.R.V.I.S.</span>
+        <span class="brand-tag">MK-IX</span>
+      </div>
+      <div class="top-mid">APPLE SILICON &middot; RED/BLUE TACTICAL &middot; LOCAL-FIRST</div>
+      <div class="top-right">
+        <span class="top-stat" id="top-stat">TASKS: 0/0</span>
+        <span class="online-label">ONLINE</span>
+      </div>
+    </header>
+
+    <main class="hud-main">
+      <!-- LEFT COLUMN: Profile Card + Quick-Launch Socials -->
+      <div class="col col--left">
+        <section class="panel profile-card" aria-label="User profile">
+          <div class="avatar-ring">
+            <img
+              src="profile.png"
+              alt="Anubhav Pandey"
+              class="avatar-img"
+              width="90"
+              height="90"
+              onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:'AP'}))"
+            />
+          </div>
+          <h1 class="profile-name">ANUBHAV PANDEY</h1>
+          <p class="profile-role">B.Sc. Data Science (2nd Yr) &middot; Mumbai University<br />Sheth M.K. Degree College</p>
+          <div class="badge-row">
+            <span class="online-badge">
+              <span class="led led--ok" aria-hidden="true"></span>
+              ONLINE
+            </span>
+            <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
+          </div>
+        </section>
+
+        <section class="panel links-panel" aria-label="Quick-launch links">
+          <h2 class="panel-head"><span>Quick Launch</span><span class="panel-head-meta">06 Nodes</span></h2>
+          <nav class="links-list">
+            <a href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></span>
+              <span class="link-meta"><span class="link-name">GitHub</span><span class="link-sub">anubhavpandey023-hash</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+              <span class="link-meta"><span class="link-name">Instagram</span><span class="link-sub">@anubhav.forsureee</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+              <span class="link-meta"><span class="link-name">Portfolio</span><span class="link-sub">Anubhav.pandey.github.io</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+              <span class="link-meta"><span class="link-name">Gmail</span><span class="link-sub">mail.google.com</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z"/></svg></span>
+              <span class="link-meta"><span class="link-name">YouTube</span><span class="link-sub">PandeyJii Vlogger</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="hud-link">
+              <span class="link-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"/></svg></span>
+              <span class="link-meta"><span class="link-name">LinkedIn</span><span class="link-sub">linkedin.com</span></span>
+              <span class="link-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </nav>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: Arc-Reactor Core + Voice Command Portal + Quick Notes -->
+      <div class="col col--center">
+        <section class="panel core-panel" aria-label="Jarvis arc-reactor voice portal">
+          <div class="reactor-stage">
+            <div class="reactor-halo" aria-hidden="true"></div>
+            <svg class="reactor-svg" viewBox="0 0 320 320" aria-hidden="true">
+              <g class="ring-outer">
+                <circle cx="160" cy="160" r="146" fill="none" stroke="rgba(0,180,255,0.22)" stroke-width="1.5" />
+                <circle cx="160" cy="160" r="146" fill="none" stroke="#00b4ff" stroke-width="3.2" stroke-dasharray="52 56 18 36" stroke-linecap="round" />
+                <circle cx="160" cy="160" r="146" fill="none" stroke="#ff2a4b" stroke-width="2.6" stroke-dasharray="28 196" stroke-dashoffset="-110" stroke-linecap="round" />
+              </g>
+              <g class="ring-mid">
+                <circle cx="160" cy="160" r="120" fill="none" stroke="rgba(255,42,75,0.42)" stroke-width="1.5" stroke-dasharray="5 11" />
+                <circle cx="160" cy="160" r="108" fill="none" stroke="rgba(0,180,255,0.5)" stroke-width="2.2" stroke-dasharray="64 98" />
+              </g>
+              <g class="ring-inner">
+                <circle cx="160" cy="160" r="82" fill="none" stroke="#ff2a4b" stroke-width="2" stroke-dasharray="22 28" opacity="0.82" />
+                <circle cx="160" cy="160" r="74" fill="none" stroke="#00b4ff" stroke-width="1.4" stroke-dasharray="12 18" opacity="0.72" />
+              </g>
+            </svg>
+            <button type="button" class="reactor-heart" id="reactor-trigger" aria-label="Activate Jarvis voice command">
+              <span class="wave-eq" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </button>
+          </div>
+
+          <div class="core-status">
+            <span class="led" id="core-led" aria-hidden="true"></span>
+            <span id="core-status-text">JARVIS ONLINE</span>
+          </div>
+
+          <!-- Primary Voice Command (Mic) Button -->
+          <button type="button" class="mic-btn" id="btn-mic" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
+            <span id="btn-mic-label">Voice Command</span>
+          </button>
+
+          <!-- Text Command Fallback Box -->
+          <form class="cmd-form" id="cmd-form">
+            <input
+              type="text"
+              class="cmd-input"
+              id="cmd-input"
+              placeholder='Try "calculate 25 times 4" or "read my tasks"...'
+              autocomplete="off"
+              aria-label="Command input"
+            />
+            <button type="submit" class="cmd-run">Run</button>
+          </form>
+
+          <!-- Live Transcript / Response Readout -->
+          <div class="cmd-readout" id="cmd-readout" role="status" aria-live="polite">
+            <span class="cmd-tag" id="cmd-tag">SYS</span>
+            <span id="core-subtitle">Systems online. Voice profile Daniel (en-GB) standing by.</span>
+          </div>
+
+          <div class="quick-chips" aria-label="Quick command presets">
+            <button type="button" class="chip-btn" data-cmd="read my tasks">Read Tasks</button>
+            <button type="button" class="chip-btn" data-cmd="what is 1500 plus 20 percent">1500 + 20%</button>
+            <button type="button" class="chip-btn" data-cmd="who is Anubhav Pandey">Bio</button>
+            <button type="button" class="chip-btn" data-cmd="what gears do I use">Gear &amp; Bikes</button>
+            <button type="button" class="chip-btn" data-cmd="my skills">Skills</button>
+            <button type="button" class="chip-btn" data-cmd="my projects">Projects</button>
+          </div>
+
+          <div class="core-controls">
+            <button type="button" class="pill-btn pill-btn--primary" id="btn-replay">&#8635; Replay Greeting</button>
+            <button type="button" class="pill-btn" id="btn-wake-mode" aria-pressed="false" title="Listen continuously for Hey Siri Jarvis / Hey Jarvis / Jarvis">Wake Mode: Off</button>
+            <button type="button" class="pill-btn" id="btn-mute" aria-pressed="false">Mute</button>
+          </div>
+        </section>
+
+        <section class="panel notes-panel" aria-label="Quick Notes auto-saved notepad">
+          <h2 class="panel-head"><span>Quick Notes</span><span class="save-badge" id="notes-status">Auto-Save Ready</span></h2>
+          <textarea
+            id="quick-notes"
+            class="notes-area"
+            placeholder="Jot down ideas, meeting notes, reminders, or commands — everything saves automatically..."
+            aria-label="Quick Notes"
+          ></textarea>
+          <div class="notes-footer">
+            <span id="notes-chars">0 chars</span>
+            <span>Stored locally via localStorage</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Clock, Mini Calendar & Today's Tasks -->
+      <div class="col col--right">
+        <section class="panel clock-panel" aria-label="Live clock">
+          <div class="clock-time">
+            <span id="clock-hm">00:00</span>
+            <span class="clock-sec" id="clock-sec">00</span>
+            <span class="clock-ampm" id="clock-ampm">AM</span>
+          </div>
+          <div class="clock-date" id="clock-date">Loading date...</div>
+        </section>
+
+        <section class="panel cal-panel" aria-label="Monthly calendar">
+          <div class="cal-nav">
+            <button type="button" class="cal-arrow" id="cal-prev" aria-label="Previous month">&lt;</button>
+            <button type="button" class="cal-month-btn" id="cal-label" title="Jump to today">December 2026</button>
+            <button type="button" class="cal-arrow" id="cal-next" aria-label="Next month">&gt;</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </section>
+
+        <section class="panel tasks-panel" id="tasks-panel" aria-label="Today's tasks">
+          <h2 class="panel-head">
+            <span>Today&rsquo;s Tasks</span>
+            <span class="panel-head-actions">
+              <button type="button" class="head-mini-btn" id="btn-read-tasks" title="Read pending tasks aloud">&#9654; Read Tasks</button>
+            </span>
+          </h2>
+          <form class="task-form" id="task-form">
+            <input
+              type="text"
+              class="task-input"
+              id="task-input"
+              placeholder="Add today's task..."
+              maxlength="140"
+              autocomplete="off"
+              aria-label="New task"
+            />
+            <button type="submit" class="task-add">+ Add</button>
+          </form>
+
+          <ul class="task-list" id="task-list"></ul>
+
+          <div class="task-footer">
+            <span id="task-count-label">0 pending</span>
+            <button type="button" class="clear-btn" id="btn-clear-done" hidden>Clear completed</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const TASKS_KEY = 'jarvis_hud_tasks_v1';
+      const NOTES_KEY = 'jarvis_hud_notes_v1';
+      const MUTED_KEY = 'jarvis_hud_muted_v1';
+      const isAutoLaunch = window.location.hash === '#autolaunch';
+
+      /* ---------- Built-in Unified Knowledge Base (Synced with Portfolio) ---------- */
+      const JARVIS_PROFILE = {
+        name: 'Anubhav Pandey',
+        age: 18,
+        location: 'Borivali West, Mumbai, India',
+        education: '2nd-year B.Sc. Data Science student at Sheth M.K. Degree College (Mumbai University)',
+        role: "Technical & Data Enthusiast who also helps manage his father's business operations.",
+        technicalSkills: [
+          'Python',
+          'HTML',
+          'CSS',
+          'JavaScript',
+          'Git/GitHub',
+          'macOS Scripting & Automation',
+          'Java (Basics & DSA)',
+        ],
+        learning: [
+          'SQL (MySQL)',
+          'Pandas',
+          'NumPy',
+          'Excel & Data Visualization',
+          'Business Analytics',
+        ],
+        projects: [
+          'Jarvis AI (local-first macOS voice assistant, AppKit wake listener, Boot-Up HUD)',
+          'Live GitHub Pages Portfolio Website',
+        ],
+        gear: {
+          devices: [
+            'Samsung Galaxy S25 Ultra (512 GB)',
+            'MacBook Air M4 (512 GB)',
+            'Apple AirPods 4',
+            'Samsung Galaxy Watch 4',
+          ],
+          bikes: [
+            'Yezdi Adventure',
+            'Royal Enfield Bullet',
+            'TVS Ntorq 125',
+          ],
+        },
+        content: {
+          youtube: 'PandeyJii Vlogger',
+          instagram: ['@pandey_brothers_53', '@anubhav.forsureee'],
+          githubHandle: 'anubhavpandey023-hash',
+        },
+        socials: {
+          github: 'https://github.com/anubhavpandey023-hash',
+          instagram: 'https://www.instagram.com/anubhav.forsureee/',
+          instagramBrothers: 'https://www.instagram.com/pandey_brothers_53/',
+          portfolio: 'https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/',
+          linkedin: 'https://www.linkedin.com',
+          youtube: 'https://www.youtube.com',
+          gmail: 'https://mail.google.com',
+        },
+      };
+
+      const stripWakePhrase = (rawText) => {
+        const trimmed = (rawText || '').trim();
+        const match = trimmed.match(
+          /(?:^|\s)(?:hey\s+siri\s+jarvis|siri\s+jarvis|hey\s+jarvis|ok\s+jarvis|jarvis(?:\s+ai)?)\b[\s,.:;!?-]*(.*)$/i
+        );
+        if (!match) return { hasWake: false, command: trimmed };
+        return { hasWake: true, command: (match[1] || '').trim() };
+      };
+
+      const answerJarvisProfileQuery = (rawLower) => {
+        const lower = (rawLower || '').trim().toLowerCase();
+        if (/\b(?:who\s+(?:created|built|made|designed)\s+you|who(?:'s|\s+is)\s+your\s+(?:boss|creator))\b/.test(lower)) {
+          return { tag: 'ID', text: 'My boss is Anubhav Pandey. He designed and built me.' };
+        }
+        if (/\b(?:who\s+is\s+anubhav(?:\s+pandey)?|who\s+am\s+i|tell\s+me\s+(?:about\s+myself|my\s+bio)|my\s+bio|my\s+profile|about\s+(?:me|anubhav))\b/.test(lower)) {
+          return {
+            tag: 'BIO',
+            text: `${JARVIS_PROFILE.name} is an ${JARVIS_PROFILE.age}-year-old ${JARVIS_PROFILE.education}, living in ${JARVIS_PROFILE.location}. He is a ${JARVIS_PROFILE.role} He built Jarvis AI and his live GitHub Pages portfolio.`,
+          };
+        }
+        if (/\b(?:my\s+resume|resume|career|what\s+do\s+i\s+do|business)\b/.test(lower)) {
+          return {
+            tag: 'RESUME',
+            text: `${JARVIS_PROFILE.name} is a Technical & Data Enthusiast pursuing his ${JARVIS_PROFILE.education}, while helping manage his father's business operations. Core stack: ${JARVIS_PROFILE.technicalSkills.join(', ')}.`,
+          };
+        }
+        if (/\b(?:my\s+bikes|bikes|my\s+rides|rides|motorcycle|scooter|bullet|yezdi|ntorq)\b/.test(lower)) {
+          return {
+            tag: 'RIDES',
+            text: `For rides, Anubhav has the ${JARVIS_PROFILE.gear.bikes.join(', ')}.`,
+          };
+        }
+        if (/\b(?:what\s+gears?\s+do\s+i\s+use|my\s+gears?|gears?|my\s+setup|setup|my\s+devices|devices|my\s+phone|my\s+laptop|gadgets)\b/.test(lower)) {
+          return {
+            tag: 'GEAR',
+            text: `Your devices are ${JARVIS_PROFILE.gear.devices.join(', ')}. And for rides: ${JARVIS_PROFILE.gear.bikes.join(', ')}.`,
+          };
+        }
+        if (/\b(?:education|college|university|degree|what\s+am\s+i\s+studying)\b/.test(lower)) {
+          return { tag: 'EDU', text: `You are a ${JARVIS_PROFILE.education}.` };
+        }
+        if (/\b(?:currently\s+learning|what\s+am\s+i\s+learning|learning)\b/.test(lower)) {
+          return { tag: 'LEARN', text: `You are currently learning ${JARVIS_PROFILE.learning.join(', ')}.` };
+        }
+        if (/\b(?:my\s+skills|technical\s+skills|skills|what\s+do\s+i\s+know)\b/.test(lower)) {
+          return { tag: 'SKILLS', text: `Your technical skills include ${JARVIS_PROFILE.technicalSkills.join(', ')}.` };
+        }
+        if (/\b(?:my\s+projects|projects)\b/.test(lower)) {
+          return { tag: 'PROJ', text: `Your featured projects are ${JARVIS_PROFILE.projects.join(' and ')}.` };
+        }
+        if (/\b(?:my\s+links|my\s+socials|social\s+links|socials|content|channels|youtube\s+channel)\b/.test(lower)) {
+          return {
+            tag: 'LINKS',
+            text: `Anubhav co-runs YouTube channel "${JARVIS_PROFILE.content.youtube}" and Instagram ${JARVIS_PROFILE.content.instagram.join(' / ')}. GitHub is ${JARVIS_PROFILE.content.githubHandle}. All links are in Quick Launch.`,
+          };
+        }
+        return null;
+      };
+
+      /* ---------- 1. Live Clock & Date ---------- */
+      const hmEl = document.getElementById('clock-hm');
+      const secEl = document.getElementById('clock-sec');
+      const ampmEl = document.getElementById('clock-ampm');
+      const dateEl = document.getElementById('clock-date');
+
+      const getDateTimeStrings = () => {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        const timeStr = now.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        });
+        return { now, dateStr, timeStr };
+      };
+
+      const updateClock = () => {
+        const { now, dateStr } = getDateTimeStrings();
+        let h = now.getHours();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        hmEl.textContent = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        secEl.textContent = String(now.getSeconds()).padStart(2, '0');
+        ampmEl.textContent = ampm;
+        dateEl.textContent = dateStr;
+      };
+      updateClock();
+      window.setInterval(updateClock, 1000);
+
+      /* ---------- 2. Mini Interactive Calendar ---------- */
+      const calLabel = document.getElementById('cal-label');
+      const calGrid = document.getElementById('cal-grid');
+      const calPrev = document.getElementById('cal-prev');
+      const calNext = document.getElementById('cal-next');
+
+      const today = new Date();
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+      const renderCalendar = () => {
+        const first = new Date(viewYear, viewMonth, 1);
+        const startDay = first.getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+
+        calLabel.textContent = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        calGrid.innerHTML = '';
+
+        DOW.forEach((d) => {
+          const el = document.createElement('div');
+          el.className = 'cal-dow';
+          el.textContent = d;
+          calGrid.appendChild(el);
+        });
+
+        for (let i = startDay - 1; i >= 0; i--) {
+          const el = document.createElement('div');
+          el.className = 'cal-day is-dim';
+          el.textContent = String(daysInPrev - i);
+          calGrid.appendChild(el);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const el = document.createElement('div');
+          const isToday =
+            d === today.getDate() &&
+            viewMonth === today.getMonth() &&
+            viewYear === today.getFullYear();
+          el.className = `cal-day${isToday ? ' is-today' : ''}`;
+          el.textContent = String(d);
+          calGrid.appendChild(el);
+        }
+
+        const totalCells = startDay + daysInMonth;
+        const trailing = (7 - (totalCells % 7)) % 7;
+        for (let n = 1; n <= trailing; n++) {
+          const el = document.createElement('div');
+          el.className = 'cal-day is-dim';
+          el.textContent = String(n);
+          calGrid.appendChild(el);
+        }
+      };
+
+      calPrev.addEventListener('click', () => {
+        viewMonth -= 1;
+        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+        renderCalendar();
+      });
+      calNext.addEventListener('click', () => {
+        viewMonth += 1;
+        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+        renderCalendar();
+      });
+      calLabel.addEventListener('click', () => {
+        viewYear = today.getFullYear();
+        viewMonth = today.getMonth();
+        renderCalendar();
+      });
+      renderCalendar();
+
+      /* ---------- 3. Quick Notepad (Auto-Save via localStorage) ---------- */
+      const notesEl = document.getElementById('quick-notes');
+      const notesStatus = document.getElementById('notes-status');
+      const notesChars = document.getElementById('notes-chars');
+      let noteTimer;
+
+      try {
+        const savedNotes = localStorage.getItem(NOTES_KEY);
+        if (savedNotes !== null) notesEl.value = savedNotes;
+      } catch {}
+
+      const updateCharCount = () => {
+        notesChars.textContent = `${notesEl.value.length} chars`;
+      };
+      updateCharCount();
+
+      notesEl.addEventListener('input', () => {
+        updateCharCount();
+        notesStatus.textContent = 'Saving...';
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(NOTES_KEY, notesEl.value);
+            const t = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            notesStatus.textContent = `Saved ${t}`;
+          } catch {
+            notesStatus.textContent = 'Storage full';
+          }
+        }, 250);
+      });
+
+      /* ---------- 4. Today's Tasks (Persistent via localStorage) ---------- */
+      const tasksPanel = document.getElementById('tasks-panel');
+      const taskForm = document.getElementById('task-form');
+      const taskInput = document.getElementById('task-input');
+      const taskList = document.getElementById('task-list');
+      const taskCountLabel = document.getElementById('task-count-label');
+      const topStat = document.getElementById('top-stat');
+      const clearDoneBtn = document.getElementById('btn-clear-done');
+      const readTasksBtn = document.getElementById('btn-read-tasks');
+
+      let tasks = [];
+      let lastAddedTaskId = null;
+      const loadTasksFromStorage = () => {
+        try {
+          const raw = localStorage.getItem(TASKS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) tasks = parsed;
+        } catch {}
+      };
+      loadTasksFromStorage();
+
+      const saveTasks = () => {
+        try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
+      };
+
+      const flashTasksPanel = () => {
+        tasksPanel.classList.remove('is-flash');
+        void tasksPanel.offsetWidth;
+        tasksPanel.classList.add('is-flash');
+        window.setTimeout(() => tasksPanel.classList.remove('is-flash'), 900);
+      };
+
+      const addTask = (rawText) => {
+        const text = rawText.trim().slice(0, 140);
+        if (!text) return false;
+        const newId = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        lastAddedTaskId = newId;
+        tasks.unshift({ id: newId, text, done: false });
+        saveTasks();
+        renderTasks();
+        flashTasksPanel();
+        window.setTimeout(() => { if (lastAddedTaskId === newId) lastAddedTaskId = null; }, 600);
+        return true;
+      };
+
+      const getPendingTasksSpeech = () => {
+        loadTasksFromStorage();
+        const pending = tasks.filter((t) => !t.done && t.text);
+        if (!pending.length) {
+          return 'You have no pending tasks right now, boss. Your schedule is clear.';
+        }
+        if (pending.length === 1) {
+          return `You have 1 pending task, boss: ${pending[0].text}.`;
+        }
+        const items = pending.map((t, i) => `${i + 1}: ${t.text}`).join('. ');
+        return `You have ${pending.length} pending tasks, boss. ${items}.`;
+      };
+
+      const renderTasks = () => {
+        taskList.innerHTML = '';
+        const done = tasks.filter((t) => t.done).length;
+        taskCountLabel.textContent = `${tasks.length - done} pending · ${done} done`;
+        topStat.textContent = `TASKS: ${done}/${tasks.length}`;
+        clearDoneBtn.hidden = done === 0;
+
+        if (!tasks.length) {
+          const empty = document.createElement('li');
+          empty.className = 'task-empty';
+          empty.textContent = 'NO ACTIVE TASKS — ADD OR SPEAK "ADD TASK ..."';
+          taskList.appendChild(empty);
+          return;
+        }
+
+        tasks.forEach((task) => {
+          const li = document.createElement('li');
+          const isNew = task.id === lastAddedTaskId;
+          li.className = `task-item${task.done ? ' is-done' : ''}${isNew ? ' is-new' : ''}`;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'task-check';
+          cb.checked = Boolean(task.done);
+          cb.addEventListener('change', () => {
+            task.done = cb.checked;
+            saveTasks();
+            renderTasks();
+          });
+
+          const span = document.createElement('span');
+          span.className = 'task-text';
+          span.textContent = task.text;
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'task-del';
+          del.textContent = '×';
+          del.setAttribute('aria-label', `Delete "${task.text}"`);
+          del.addEventListener('click', () => {
+            tasks = tasks.filter((item) => item.id !== task.id);
+            saveTasks();
+            renderTasks();
+          });
+
+          li.append(cb, span, del);
+          taskList.appendChild(li);
+        });
+      };
+
+      taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (addTask(taskInput.value)) taskInput.value = '';
+      });
+
+      clearDoneBtn.addEventListener('click', () => {
+        tasks = tasks.filter((t) => !t.done);
+        saveTasks();
+        renderTasks();
+      });
+      renderTasks();
+
+      /* ---------- 5. Jarvis Speech Synthesis (British Male Daniel / en-GB) ---------- */
+      const synth = window.speechSynthesis || null;
+      const reactorStageEl = document.querySelector('.reactor-stage');
+      const statusTextEl = document.getElementById('core-status-text');
+      const coreLedEl = document.getElementById('core-led');
+      const cmdReadout = document.getElementById('cmd-readout');
+      const cmdTag = document.getElementById('cmd-tag');
+      const subtitleEl = document.getElementById('core-subtitle');
+      const replayBtn = document.getElementById('btn-replay');
+      const wakeModeBtn = document.getElementById('btn-wake-mode');
+      const muteBtn = document.getElementById('btn-mute');
+
+      let isMuted = false;
+      try { isMuted = localStorage.getItem(MUTED_KEY) === '1'; } catch {}
+      let hasSpoken = false;
+      let fallbackArmed = false;
+
+      const triggerCoreBounce = () => {
+        if (!reactorStageEl) return;
+        reactorStageEl.classList.remove('is-bouncing');
+        void reactorStageEl.offsetWidth;
+        reactorStageEl.classList.add('is-bouncing');
+      };
+
+      const buildGreeting = () => {
+        const { dateStr, timeStr } = getDateTimeStrings();
+        return `Systems online. Welcome sir. Today is ${dateStr}, and the current time is ${timeStr}. What's your today's task?`;
+      };
+
+      const setReadout = (tag, text, accentRed = false, pop = true) => {
+        cmdTag.textContent = tag;
+        subtitleEl.textContent = text;
+        cmdReadout.classList.toggle('is-red', accentRed);
+        if (pop) {
+          cmdReadout.classList.remove('is-pop');
+          void cmdReadout.offsetWidth;
+          cmdReadout.classList.add('is-pop');
+        }
+      };
+
+      const setSpeakingVisual = (active) => {
+        document.body.classList.toggle('is-speaking', active);
+        if (!document.body.classList.contains('is-listening')) {
+          statusTextEl.textContent = active ? 'JARVIS SPEAKING' : 'JARVIS ONLINE';
+          coreLedEl.classList.toggle('led--red', false);
+        }
+      };
+
+      const syncMuteUI = () => {
+        muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
+        muteBtn.setAttribute('aria-pressed', String(isMuted));
+        muteBtn.classList.toggle('pill-btn--muted', isMuted);
+      };
+
+      const pickVoice = () => {
+        if (!synth) return null;
+        const voices = synth.getVoices() || [];
+        const tests = [
+          (v) => /\bdaniel\b/i.test(v.name) && /en[-_]?gb/i.test(v.lang),
+          (v) => /\bdaniel\b/i.test(v.name),
+          (v) => /google uk english male/i.test(v.name),
+          (v) => /en[-_]?gb/i.test(v.lang) && /(male|arthur|oliver|george|malcolm|ryan)/i.test(v.name),
+          (v) => /en[-_]?gb/i.test(v.lang),
+          (v) => /^en/i.test(v.lang),
+        ];
+        for (const fn of tests) {
+          const hit = voices.find(fn);
+          if (hit) return hit;
+        }
+        return voices[0] || null;
+      };
+
+      const disarmFallback = () => {
+        if (!fallbackArmed) return;
+        fallbackArmed = false;
+        ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => {
+          window.removeEventListener(ev, onFirstClick, true);
+        });
+      };
+
+      const onFirstClick = (e) => {
+        if (e?.target && e.target.closest('#btn-mute, #btn-replay, #btn-mic, #reactor-trigger, #btn-read-tasks, #btn-bio, #cmd-form, .chip-btn')) return;
+        if (hasSpoken || isMuted) { disarmFallback(); return; }
+        speakGreeting(false);
+      };
+
+      const armFallback = () => {
+        if (fallbackArmed || hasSpoken || isMuted || !synth) return;
+        fallbackArmed = true;
+        ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => {
+          window.addEventListener(ev, onFirstClick, { passive: true, capture: true });
+        });
+      };
+
+      const speakText = (text, { tag = 'SYS', accentRed = false, force = false, isGreeting = false } = {}) => {
+        setReadout(tag, text, accentRed);
+        triggerCoreBounce();
+        if (!synth || (!force && isMuted)) return;
+
+        try { synth.cancel(); } catch {}
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = voice?.lang || 'en-GB';
+        utter.rate = 0.96;
+        utter.pitch = 0.94;
+        utter.volume = 1;
+
+        let started = false;
+        utter.onstart = () => {
+          started = true;
+          if (isGreeting) hasSpoken = true;
+          disarmFallback();
+          setSpeakingVisual(true);
+        };
+        utter.onend = () => {
+          setSpeakingVisual(false);
+        };
+        utter.onerror = (ev) => {
+          setSpeakingVisual(false);
+          if (isGreeting && !force && !hasSpoken && !isMuted && (ev?.error === 'not-allowed' || !started)) {
+            setReadout('SYS', 'Tap anywhere or press Replay Greeting to enable voice.');
+            armFallback();
+          }
+        };
+
+        try {
+          synth.speak(utter);
+          if (isGreeting && !force) {
+            window.setTimeout(() => {
+              if (!started && !synth.speaking && !hasSpoken && !isMuted) armFallback();
+            }, 350);
+          }
+        } catch {
+          if (isGreeting && !force) armFallback();
+        }
+      };
+
+      const speakGreeting = (force = false) => {
+        if (!force && (hasSpoken || isMuted)) return;
+        speakText(buildGreeting(), { tag: 'BOOT', force, isGreeting: true });
+      };
+
+      syncMuteUI();
+
+      replayBtn.addEventListener('click', () => {
+        isMuted = false;
+        try { localStorage.setItem(MUTED_KEY, '0'); } catch {}
+        syncMuteUI();
+        speakGreeting(true);
+      });
+
+      muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        try { localStorage.setItem(MUTED_KEY, isMuted ? '1' : '0'); } catch {}
+        syncMuteUI();
+        if (isMuted) {
+          try { synth?.cancel(); } catch {}
+          disarmFallback();
+          setSpeakingVisual(false);
+          setReadout('SYS', 'Voice muted. Press Unmute or Replay anytime.', true);
+        } else {
+          speakGreeting(true);
+        }
+      });
+
+      /* ---------- 6. Safe Math Parser (Zero eval() / Zero Function()) ---------- */
+      const SMALL_NUMS = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+        ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+        sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000,
+      };
+
+      const normalizeMathInput = (raw) => {
+        let s = raw.toLowerCase();
+        // Strip leading conversational prefixes
+        s = s.replace(/^(?:please\s+)?(?:calculate|compute|solve|evaluate|math|what(?:'s|\s+is|\s+are)|how\s+much\s+is|find)\s+/i, '');
+        s = s.replace(/[?,]+(?=\s|$)/g, '');
+        // Remove commas inside digits (e.g. 1,500 -> 1500)
+        s = s.replace(/(\d),(?=\d{3}\b)/g, '$1');
+        // Replace spoken word numbers when standalone (simple support)
+        s = s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g, (m) => String(SMALL_NUMS[m]));
+        // Replace spoken operators with math tokens
+        s = s.replace(/\bsquare\s+root\s+of\b/g, ' sqrt ');
+        s = s.replace(/\broot\s+of\b/g, ' sqrt ');
+        s = s.replace(/\bmultiplied\s+by\b/g, ' * ');
+        s = s.replace(/\bmultiply\s+by\b/g, ' * ');
+        s = s.replace(/\bmultiply\b/g, ' * ');
+        s = s.replace(/\btimes\b/g, ' * ');
+        s = s.replace(/\binto\b/g, ' * ');
+        s = s.replace(/\bdivided\s+by\b/g, ' / ');
+        s = s.replace(/\bdivide\s+by\b/g, ' / ');
+        s = s.replace(/\bdivide\b/g, ' / ');
+        s = s.replace(/\bover\b/g, ' / ');
+        s = s.replace(/\bplus\b/g, ' + ');
+        s = s.replace(/\badd\b/g, ' + ');
+        s = s.replace(/\bminus\b/g, ' - ');
+        s = s.replace(/\bsubtract\b/g, ' - ');
+        s = s.replace(/\bto\s+the\s+power\s+of\b/g, ' ^ ');
+        s = s.replace(/\braised\s+to\b/g, ' ^ ');
+        s = s.replace(/\bpower\s+of\b/g, ' ^ ');
+        s = s.replace(/\bsquared\b/g, '^2');
+        s = s.replace(/\bcubed\b/g, '^3');
+        s = s.replace(/\bpercent\s+of\b/g, '%of');
+        s = s.replace(/\bpercentage\s+of\b/g, '%of');
+        s = s.replace(/\bpercent\b/g, '%');
+        s = s.replace(/\bpercentage\b/g, '%');
+        s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        s = s.replace(/(\d|\))\s*x\s*(\d|\()/g, '$1 * $2');
+        return s.trim();
+      };
+
+      const tokenizeMath = (expr) => {
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (/\s/.test(ch)) { i += 1; continue; }
+          if (expr.startsWith('sqrt', i)) {
+            tokens.push({ type: 'fn', value: 'sqrt' });
+            i += 4;
+            continue;
+          }
+          if (expr.startsWith('%of', i)) {
+            tokens.push({ type: 'op', value: '%of' });
+            i += 3;
+            continue;
+          }
+          if (/\d|\./.test(ch)) {
+            let num = '';
+            while (i < expr.length && /[\d.]/.test(expr[i])) { num += expr[i]; i += 1; }
+            if ((num.match(/\./g) || []).length > 1 || num === '.') return null;
+            const value = Number(num);
+            if (!Number.isFinite(value)) return null;
+            tokens.push({ type: 'num', value });
+            continue;
+          }
+          if ('+-*/^%()'.includes(ch)) {
+            tokens.push({ type: ch === '(' || ch === ')' ? 'paren' : 'op', value: ch });
+            i += 1;
+            continue;
+          }
+          return null; // Reject any unknown character safely
+        }
+        return tokens;
+      };
+
+      const safeEvaluateMath = (raw) => {
+        const normalized = normalizeMathInput(raw);
+        if (!normalized || !/\d/.test(normalized)) return null;
+        const tokens = tokenizeMath(normalized);
+        if (!tokens || !tokens.length) return null;
+
+        let pos = 0;
+        const peek = () => tokens[pos] || null;
+        const consume = () => tokens[pos++];
+
+        const parseExpr = () => {
+          let left = parseTerm();
+          if (left === null) return null;
+          while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const startRight = pos;
+            const right = parseTerm();
+            if (right === null) return null;
+            // Handle "1500 + 20%" or "1500 - 20%" cleanly as percentage of the left operand
+            const lastConsumed = tokens[pos - 1];
+            const isPercentTail =
+              lastConsumed &&
+              lastConsumed.type === 'op' &&
+              lastConsumed.value === '%' &&
+              pos - startRight === 2 &&
+              tokens[startRight].type === 'num';
+            const delta = isPercentTail ? left * right : right;
+            left = op === '+' ? left + delta : left - delta;
+          }
+          return left;
+        };
+
+        const parseTerm = () => {
+          let left = parsePower();
+          if (left === null) return null;
+          while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/' || peek().value === '%of')) {
+            const op = consume().value;
+            const right = parsePower();
+            if (right === null) return null;
+            if (op === '*') left *= right;
+            else if (op === '%of') left = (left / 100) * right;
+            else {
+              if (right === 0) return { error: 'Cannot divide by zero, boss.' };
+              left /= right;
+            }
+          }
+          return left;
+        };
+
+        const parsePower = () => {
+          const base = parseUnary();
+          if (base === null || (typeof base === 'object' && base.error)) return base;
+          if (peek() && peek().type === 'op' && peek().value === '^') {
+            consume();
+            const exp = parsePower();
+            if (exp === null || (typeof exp === 'object' && exp.error)) return exp;
+            if (Math.abs(exp) > 100) return { error: 'Exponent is too large to compute safely.' };
+            return Math.pow(base, exp);
+          }
+          return base;
+        };
+
+        const parseUnary = () => {
+          const tok = peek();
+          if (tok && tok.type === 'op' && (tok.value === '+' || tok.value === '-')) {
+            consume();
+            const val = parseUnary();
+            if (val === null || (typeof val === 'object' && val.error)) return val;
+            return tok.value === '-' ? -val : val;
+          }
+          if (tok && tok.type === 'fn' && tok.value === 'sqrt') {
+            consume();
+            const val = parseUnary();
+            if (val === null || (typeof val === 'object' && val.error)) return val;
+            if (val < 0) return { error: 'Cannot take the square root of a negative number.' };
+            return Math.sqrt(val);
+          }
+          return parsePrimary();
+        };
+
+        const parsePrimary = () => {
+          const tok = peek();
+          if (!tok) return null;
+          let value = null;
+          if (tok.type === 'num') {
+            value = consume().value;
+          } else if (tok.type === 'paren' && tok.value === '(') {
+            consume();
+            value = parseExpr();
+            if (value === null || (typeof value === 'object' && value.error)) return value;
+            if (!peek() || peek().value !== ')') return null;
+            consume();
+          } else {
+            return null;
+          }
+          // Support trailing "%" (e.g., "20%" -> 0.20)
+          if (peek() && peek().type === 'op' && peek().value === '%') {
+            consume();
+            value /= 100;
+          }
+          return value;
+        };
+
+        // Ensure there are no unexpected leftover tokens
+        const result = parseExpr();
+        if (result === null) return null;
+        if (typeof result === 'object' && result.error) return result;
+        if (pos !== tokens.length) return null;
+        if (!Number.isFinite(result)) return { error: 'That result is out of range.' };
+
+        // Must actually be a math expression (contains at least one operator/fn or parens)
+        const hasOperator = tokens.some((t) => t.type === 'op' || t.type === 'fn');
+        if (!hasOperator) return null;
+
+        const rounded = Number.isInteger(result) ? result : Number(result.toFixed(6));
+        const displayExpr = normalized.replace(/%of/g, '% of ').replace(/\*/g, '×').replace(/\s+/g, ' ').trim();
+        return { value: rounded, displayExpr };
+      };
+
+      /* ---------- 7. Command Router (Voice + Text Input) ---------- */
+      const openSafeLink = (url, label) => {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        speakText(`Opening ${label}, boss.`, { tag: 'NAV', force: true });
+      };
+
+      const executeCommand = (rawInput) => {
+        const stripped = stripWakePhrase(rawInput);
+        if (stripped.hasWake) {
+          triggerCoreBounce();
+          if (!stripped.command) {
+            speakText('Yes, boss Anubhav? I am listening.', { tag: 'WAKE', force: true });
+            return { wakeOnly: true };
+          }
+        }
+        const text = stripped.command.trim();
+        if (!text) return { wakeOnly: false };
+        const lower = text.toLowerCase();
+
+        // 1. Add / assign daily task by voice or text
+        const addMatch = text.match(
+          /^(?:please\s+)?(?:add\s+(?:a\s+)?task|assign\s+(?:a\s+)?task|new\s+task|create\s+(?:a\s+)?task|today(?:'s|s)?\s+task\s+is|remind\s+me\s+to)\s+(.+)$/i
+        );
+        if (addMatch) {
+          const taskText = addMatch[1].trim().replace(/[.?!]+$/, '');
+          if (addTask(taskText)) {
+            speakText(`Task added: ${taskText}.`, { tag: 'TASK', force: true });
+            return { wakeOnly: false };
+          }
+        }
+
+        // 2. Read pending tasks
+        if (/\b(?:read\s+(?:my\s+|the\s+)?tasks|what(?:'s|\s+are)\s+(?:my\s+)?tasks|show\s+(?:my\s+)?tasks|list\s+(?:my\s+)?tasks|pending\s+tasks|my\s+tasks)\b/.test(lower)) {
+          flashTasksPanel();
+          speakText(getPendingTasksSpeech(), { tag: 'TASKS', force: true });
+          return { wakeOnly: false };
+        }
+
+        // 3. Unified Profile Knowledge (Bio / Resume / Gear / Bikes / Skills / Links)
+        const profileAnswer = answerJarvisProfileQuery(lower);
+        if (profileAnswer) {
+          speakText(profileAnswer.text, { tag: profileAnswer.tag, force: true });
+          return { wakeOnly: false };
+        }
+
+        // 4. Open websites / socials
+        if (/\b(?:open\s+(?:my\s+)?github|show\s+my\s+github)\b/.test(lower) || lower === 'github') {
+          openSafeLink(JARVIS_PROFILE.socials.github, 'your GitHub profile');
+          return { wakeOnly: false };
+        }
+        if (/\b(?:open\s+(?:my\s+)?instagram|show\s+my\s+instagram)\b/.test(lower) || lower === 'instagram') {
+          openSafeLink(JARVIS_PROFILE.socials.instagram, 'your Instagram profile');
+          return { wakeOnly: false };
+        }
+        if (/\b(?:portfolio|my\s+website|open\s+portfolio)\b/.test(lower)) {
+          openSafeLink(JARVIS_PROFILE.socials.portfolio, 'your portfolio website');
+          return { wakeOnly: false };
+        }
+        if (/\b(?:open\s+(?:my\s+)?linkedin|show\s+my\s+linkedin)\b/.test(lower) || lower === 'linkedin') {
+          openSafeLink(JARVIS_PROFILE.socials.linkedin, 'LinkedIn');
+          return { wakeOnly: false };
+        }
+        if (/\b(?:open\s+(?:my\s+)?youtube|my\s+youtube\s+channel|open\s+my\s+channel)\b/.test(lower)) {
+          openSafeLink(JARVIS_PROFILE.socials.youtube, 'YouTube');
+          return { wakeOnly: false };
+        }
+        if (/\b(?:open\s+gmail|open\s+mail|open\s+email|check\s+my\s+mail|show\s+my\s+emails)\b/.test(lower)) {
+          openSafeLink(JARVIS_PROFILE.socials.gmail, 'your Gmail inbox');
+          return { wakeOnly: false };
+        }
+
+        // 5. Time & date
+        if (/\b(?:what(?:'s|\s+is)\s+(?:the\s+)?time|current\s+time|time\s+is\s+it|time\s+now)\b/.test(lower) || lower === 'time') {
+          const { timeStr } = getDateTimeStrings();
+          speakText(`The current time is ${timeStr}, boss.`, { tag: 'TIME', force: true });
+          return { wakeOnly: false };
+        }
+        if (/\b(?:what(?:'s|\s+is)\s+(?:the\s+|today(?:'s)?\s+)?date|current\s+date|today(?:'s)?\s+date|what\s+day\s+is\s+(?:it|today))\b/.test(lower) || lower === 'date') {
+          const { dateStr } = getDateTimeStrings();
+          speakText(`Today is ${dateStr}.`, { tag: 'DATE', force: true });
+          return { wakeOnly: false };
+        }
+
+        // 6. Basic safe math evaluation (NO eval())
+        const mathRes = safeEvaluateMath(text);
+        if (mathRes) {
+          if (mathRes.error) {
+            speakText(mathRes.error, { tag: 'CALC', accentRed: true, force: true });
+          } else {
+            const spokenResult = `${mathRes.displayExpr} equals ${mathRes.value}.`;
+            speakText(spokenResult, { tag: 'CALC', force: true });
+          }
+          return { wakeOnly: false };
+        }
+
+        // 7. System controls / help / greetings
+        if (/\b(?:replay\s+greeting|greet\s+me)\b/.test(lower)) {
+          speakGreeting(true);
+          return { wakeOnly: false };
+        }
+        if (/\b(?:help|what\s+can\s+you\s+do|commands)\b/.test(lower)) {
+          speakText('Try saying Hey Jarvis calculate 25 times 4, add task study Python, read my tasks, who is Anubhav Pandey, what gears do I use, or open GitHub.', { tag: 'HELP', force: true });
+          return { wakeOnly: false };
+        }
+        if (/^(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))\b/.test(lower)) {
+          speakText('All systems online, boss Anubhav. How can I assist you?', { tag: 'SYS', force: true });
+          return { wakeOnly: false };
+        }
+
+        speakText(`Command not matched locally: "${text}". Try math, add task, read my tasks, my bio, what gears do I use, or open GitHub.`, { tag: 'SYS', accentRed: true, force: true });
+        return { wakeOnly: false };
+      };
+
+      /* ---------- 8. Web Speech API Voice Command & Continuous Wake Mode ---------- */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      const micBtn = document.getElementById('btn-mic');
+      const micLabel = document.getElementById('btn-mic-label');
+      const reactorTrigger = document.getElementById('reactor-trigger');
+      const cmdForm = document.getElementById('cmd-form');
+      const cmdInput = document.getElementById('cmd-input');
+      const bioBtn = document.getElementById('btn-bio');
+
+      let recognition = null;
+      let wakeRecognition = null;
+      let isListening = false;
+      let wakeModeActive = false;
+
+      const setListeningUI = (active) => {
+        isListening = active;
+        document.body.classList.toggle('is-listening', active);
+        micBtn.classList.toggle('is-listening', active);
+        micBtn.setAttribute('aria-pressed', String(active));
+        micLabel.textContent = active ? 'Listening... Tap to Stop' : 'Voice Command';
+        coreLedEl.classList.toggle('led--red', active || wakeModeActive);
+        statusTextEl.textContent = active ? 'LISTENING' : (wakeModeActive ? 'WAKE STANDBY' : 'JARVIS ONLINE');
+      };
+
+      const stopWakeMode = () => {
+        wakeModeActive = false;
+        wakeModeBtn.classList.remove('pill-btn--wake-on');
+        wakeModeBtn.setAttribute('aria-pressed', 'false');
+        wakeModeBtn.textContent = 'Wake Mode: Off';
+        if (wakeRecognition) {
+          try { wakeRecognition.stop(); } catch {}
+          wakeRecognition = null;
+        }
+        setListeningUI(false);
+      };
+
+      const startWakeMode = () => {
+        if (!SpeechRec) {
+          setReadout('WAKE', 'SpeechRecognition is unavailable in this browser. Use the command box below.', true);
+          return;
+        }
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch {}
+        }
+        wakeModeActive = true;
+        wakeModeBtn.classList.add('pill-btn--wake-on');
+        wakeModeBtn.setAttribute('aria-pressed', 'true');
+        wakeModeBtn.textContent = 'Wake Mode: On';
+        coreLedEl.classList.add('led--red');
+        statusTextEl.textContent = 'WAKE STANDBY';
+        setReadout('WAKE', 'Listening for "Hey Siri Jarvis", "Hey Jarvis", or "Jarvis"...', true);
+
+        const bootWakeListener = () => {
+          if (!wakeModeActive) return;
+          wakeRecognition = new SpeechRec();
+          wakeRecognition.lang = 'en-IN';
+          wakeRecognition.continuous = true;
+          wakeRecognition.interimResults = false;
+
+          wakeRecognition.onresult = (event) => {
+            const latest = event.results[event.results.length - 1];
+            if (!latest || !latest[0]) return;
+            const transcript = latest[0].transcript.trim();
+            const parsed = stripWakePhrase(transcript);
+            if (!parsed.hasWake) return;
+            triggerCoreBounce();
+            if (parsed.command) {
+              cmdInput.value = parsed.command;
+              executeCommand(parsed.command);
+            } else {
+              // Only wake word spoken — bounce & capture the next utterance immediately
+              try { wakeRecognition.stop(); } catch {}
+              speakText('Yes, boss Anubhav? Listening.', { tag: 'WAKE', force: true });
+              window.setTimeout(() => { if (wakeModeActive) startOrStopListening(true); }, 950);
+            }
+          };
+
+          wakeRecognition.onerror = (ev) => {
+            if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+              stopWakeMode();
+              setReadout('WAKE', 'Microphone permission denied. Allow mic access in browser settings.', true);
+            }
+          };
+
+          wakeRecognition.onend = () => {
+            if (wakeModeActive && !isListening) {
+              window.setTimeout(bootWakeListener, 350);
+            }
+          };
+
+          try { wakeRecognition.start(); } catch {}
+        };
+
+        bootWakeListener();
+      };
+
+      const startOrStopListening = (fromWakeFollowUp = false) => {
+        if (!SpeechRec) {
+          setReadout('MIC', 'Voice recognition is unavailable in this browser. Use the command box below.', true);
+          cmdInput.focus();
+          return;
+        }
+
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch {}
+          setListeningUI(false);
+          return;
+        }
+
+        if (!fromWakeFollowUp && wakeRecognition) {
+          try { wakeRecognition.stop(); } catch {}
+        }
+
+        try { synth?.cancel(); } catch {}
+        setSpeakingVisual(false);
+        triggerCoreBounce();
+
+        recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+
+        let finalTranscript = '';
+
+        recognition.onstart = () => {
+          setListeningUI(true);
+          setReadout('MIC', 'Listening... Say "Hey Jarvis" or any command.', true, false);
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const chunk = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += chunk;
+            else interim += chunk;
+          }
+          const preview = (finalTranscript || interim).trim();
+          if (preview) setReadout('MIC', `"${preview}"`, true, false);
+        };
+
+        recognition.onerror = (event) => {
+          setListeningUI(false);
+          const err = event?.error || 'unknown';
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            setReadout('MIC', 'Microphone access blocked. Allow mic permission in browser settings.', true);
+          } else if (err === 'no-speech') {
+            setReadout('MIC', 'No speech detected. Tap Voice Command and try again.');
+          } else {
+            setReadout('MIC', `Voice error (${err}). You can also type commands below.`, true);
+          }
+          if (wakeModeActive) window.setTimeout(startWakeMode, 450);
+        };
+
+        recognition.onend = () => {
+          const spoken = finalTranscript.trim();
+          setListeningUI(false);
+          if (spoken) {
+            cmdInput.value = stripWakePhrase(spoken).command || spoken;
+            const res = executeCommand(spoken);
+            if (res && res.wakeOnly) {
+              // Listen immediately for the follow-up command after bare wake phrase
+              window.setTimeout(() => startOrStopListening(true), 950);
+              return;
+            }
+          }
+          if (wakeModeActive) window.setTimeout(startWakeMode, 600);
+        };
+
+        try {
+          recognition.start();
+        } catch {
+          setListeningUI(false);
+          setReadout('MIC', 'Could not start microphone. Try again or type below.', true);
+        }
+      };
+
+      micBtn.addEventListener('click', () => startOrStopListening(false));
+      reactorTrigger.addEventListener('click', () => startOrStopListening(false));
+      wakeModeBtn.addEventListener('click', () => {
+        if (wakeModeActive) stopWakeMode();
+        else startWakeMode();
+      });
+
+      cmdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = cmdInput.value.trim();
+        if (!value) return;
+        executeCommand(value);
+        cmdInput.value = '';
+      });
+
+      readTasksBtn.addEventListener('click', () => {
+        isMuted = false;
+        try { localStorage.setItem(MUTED_KEY, '0'); } catch {}
+        syncMuteUI();
+        flashTasksPanel();
+        speakText(getPendingTasksSpeech(), { tag: 'TASKS', force: true });
+      });
+
+      bioBtn.addEventListener('click', () => {
+        executeCommand('tell me my bio');
+      });
+
+      document.querySelectorAll('.chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.getAttribute('data-cmd') || '';
+          executeCommand(cmd);
+        });
+      });
+
+      /* ---------- 9. 2-Second Cinematic Boot-Up Sequence ---------- */
+      const bootOverlay = document.getElementById('boot-overlay');
+      const bootStatus = document.getElementById('boot-status');
+      const bootPct = document.getElementById('boot-pct');
+
+      const bootStart = performance.now();
+      const bootDuration = 1900;
+
+      const tickBoot = (now) => {
+        const progress = Math.min(1, (now - bootStart) / bootDuration);
+        const pct = Math.round(progress * 100);
+        bootPct.textContent = `${pct}%`;
+
+        if (pct < 34) {
+          bootStatus.textContent = 'INITIALIZING...';
+          bootStatus.classList.remove('is-online', 'is-alert');
+        } else if (pct < 74) {
+          bootStatus.textContent = 'ARMING TACTICAL HUD...';
+          bootStatus.classList.remove('is-online');
+          bootStatus.classList.add('is-alert');
+        } else {
+          bootStatus.textContent = 'SYSTEMS ONLINE';
+          bootStatus.classList.remove('is-alert');
+          bootStatus.classList.add('is-online');
+        }
+
+        if (progress < 1) {
+          window.requestAnimationFrame(tickBoot);
+        } else {
+          bootOverlay.classList.add('is-done');
+          document.body.classList.add('is-ready');
+
+          if (isAutoLaunch && !isMuted) {
+            hasSpoken = true;
+            setReadout('BOOT', buildGreeting());
+            setSpeakingVisual(true);
+            window.setTimeout(() => {
+              setSpeakingVisual(false);
+            }, 7800);
+          } else if (!isMuted) {
+            speakGreeting(false);
+          }
+        }
+      };
+
+      window.requestAnimationFrame(tickBoot);
+    })();
+  </script>
+</body>
+</html>

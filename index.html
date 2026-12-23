@@ -6726,12 +6726,17 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (seqEl) seqEl.remove();
           if (flashEl) flashEl.remove();
           hasSpoken = true;
+          const wasOwnerAuto = pendingOwnerAutoBoot;
           pendingEnrolledFaceBoot = false;
           pendingOwnerAutoBoot = false;
           setReadout('BOOT', finalGreeting);
           if (typeof window.__jarvisCipherDecode === 'function') {
             window.__jarvisCipherDecode(document.getElementById('core-status-text'), 'JARVIS ONLINE', 720);
             window.__jarvisCipherDecode(document.getElementById('core-subtitle'), finalGreeting, 900);
+          }
+          // On custom user PERSONAL DECK boot/reload, announce exact setup % & missing items
+          if (!wasOwnerAuto && window.__jarvisIsCustomUser && typeof window.__jarvisSpeakLoginSetupBrief === 'function') {
+            window.__jarvisSpeakLoginSetupBrief();
           }
         };
 
@@ -7304,6 +7309,10 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           guidedSkipFaceBtn.addEventListener('click', () => {
             const fname = getActiveFirstName();
             pendingEnrolledFaceBoot = false;
+            // Speak immediately inside user click gesture so Chrome never blocks speechSynthesis
+            if (typeof window.__jarvisSpeakLoginSetupBrief === 'function') {
+              window.__jarvisSpeakLoginSetupBrief();
+            }
             unlockHud(`WELCOME, ${fname.toUpperCase()}`);
           });
         }
@@ -8758,6 +8767,31 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           ];
         };
 
+        const getSetupProgress = (profileOverride) => {
+          const p = profileOverride || loadStoredProfile() || {};
+          const steps = computeSetupSteps(p);
+          const doneCount = steps.filter((s) => s.done).length;
+          const pct = doneCount * 20;
+          const missing = steps.filter((s) => !s.done).map((s) => s.label);
+          const firstName = String(p.name || 'User').trim().split(/\s+/)[0] || 'User';
+          return { pct, isComplete: pct === 100, missing, steps, firstName, profile: p };
+        };
+
+        const speakLoginSetupBrief = (profileOverride) => {
+          const info = getSetupProgress(profileOverride);
+          const p = info.profile;
+          if (!p || p.mode === 'demo' || p.mode === 'owner') return;
+          if (info.isComplete) {
+            const msg = `Welcome back, ${info.firstName}. All setup steps are complete and your services are ready to use.`;
+            speakText(msg, { tag: 'SYS', force: true });
+          } else {
+            const missingList = info.missing.join(', ');
+            const msg = `Welcome, ${info.firstName}. Your personal Jarvis setup is ${info.pct} percent complete. To get fully ready, please add your ${missingList} using the setup checklist on your screen.`;
+            speakText(msg, { tag: 'SYS', force: true });
+          }
+        };
+        window.__jarvisSpeakLoginSetupBrief = speakLoginSetupBrief;
+
         window.__jarvisRefreshSetupProgress = (profileOverride, allowVoice = false) => {
           if (!spPanel || !spFill || !spPctBadge || !spChips) return;
           const p = profileOverride || loadStoredProfile();
@@ -8766,11 +8800,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             return;
           }
           spPanel.hidden = false;
-          const steps = computeSetupSteps(p);
-          const doneCount = steps.filter((s) => s.done).length;
-          const pct = doneCount * 20;
-          const isComplete = pct === 100;
-          const firstName = String(p.name || 'User').trim().split(/\s+/)[0] || 'User';
+          const { pct, isComplete, missing, steps, firstName } = getSetupProgress(p);
 
           spFill.style.width = `${pct}%`;
           spPanel.classList.toggle('is-complete', isComplete);
@@ -8802,11 +8832,11 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (allowVoice || (isComplete && !announcedComplete)) {
             if (isComplete && !announcedComplete) {
               announcedComplete = true;
-              speakText(`All setup steps are complete, ${firstName}. Your services are ready to use.`, { tag: 'READY', force: true });
+              speakText(`Welcome back, ${firstName}. All setup steps are complete and your services are ready to use.`, { tag: 'SYS', force: true });
             } else if (!isComplete && allowVoice && lastAnnouncedPct !== pct) {
               lastAnnouncedPct = pct;
-              const missing = steps.filter((s) => !s.done).map((s) => s.label).join(', ');
-              speakText(`Welcome, ${firstName}. Your personal Jarvis setup is ${pct} percent complete. Please add your ${missing} so your personal AI assistant is ready.`, { tag: 'SETUP', force: true });
+              const missingList = missing.join(', ');
+              speakText(`Welcome, ${firstName}. Your personal Jarvis setup is ${pct} percent complete. To get fully ready, please add your ${missingList} using the setup checklist on your screen.`, { tag: 'SYS', force: true });
             }
           }
         };
@@ -8880,7 +8910,8 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             };
             try { localStorage.removeItem('jarvis_active_session'); } catch {}
             saveUserProfile(profile);
-            applyActiveUserProfile(profile, true);
+            applyActiveUserProfile(profile, false);
+            speakLoginSetupBrief(profile);
             closeOnboarding();
           });
         }

@@ -67,18 +67,31 @@
       outline-offset: 2px;
     }
 
-    /* ---------- Technical Grid, Scanlines & Dual-Tone Corner Reticles ---------- */
+    /* ---------- Technical Grid, Node Dots, Volumetric Glow & Reticles ---------- */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 46% 38% at 50% 42%, rgba(0, 212, 255, 0.16) 0%, transparent 72%),
+        radial-gradient(ellipse 38% 34% at 62% 58%, rgba(255, 42, 75, 0.11) 0%, transparent 74%),
+        radial-gradient(circle at 18% 22%, rgba(0, 180, 255, 0.1) 0%, transparent 48%);
+    }
+
     .hud-grid {
       position: fixed;
       inset: -48px;
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(0, 180, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 180, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(to right, rgba(255, 42, 75, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 42, 75, 0.03) 1px, transparent 1px);
-      background-size: 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+        radial-gradient(rgba(0, 224, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 180, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 180, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 42, 75, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 42, 75, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 48px 48px, 192px 192px, 192px 192px;
       mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
       animation: gridDrift 32s linear infinite;
@@ -373,43 +386,66 @@
     /* Main 3-Column Grid */
     .hud-main {
       display: grid;
-      grid-template-columns: minmax(238px, 0.84fr) minmax(360px, 1.32fr) minmax(275px, 0.98fr);
-      gap: 13px;
+      grid-template-columns: minmax(250px, 0.82fr) minmax(380px, 1.38fr) minmax(280px, 0.96fr);
+      gap: 18px;
+      align-items: start;
       min-height: 0;
     }
 
     .col {
       display: flex;
       flex-direction: column;
-      gap: 13px;
-      min-height: 0;
+      gap: 18px;
+      min-width: 0;
     }
 
+    /* Mark-IX Chamfered Angled-Corner HUD Panels */
     .panel {
       position: relative;
       display: flex;
       flex-direction: column;
-      min-height: 0;
-      padding: 14px 15px;
-      border-radius: 15px;
-      background: var(--panel);
-      border: 1px solid var(--blue-line);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      height: auto;
+      padding: 18px 18px 20px;
+      border-radius: 0;
+      clip-path: polygon(0 14px, 14px 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 24px 100%, 0 calc(100% - 24px));
+      background:
+        linear-gradient(155deg, rgba(9, 17, 34, 0.86) 0%, rgba(5, 10, 22, 0.92) 100%);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       box-shadow:
-        0 20px 44px -26px rgba(0, 0, 0, 0.9),
-        inset 0 1px 0 rgba(0, 180, 255, 0.14);
-      overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        inset 0 1px 0 rgba(124, 232, 255, 0.26),
+        inset 0 0 28px rgba(0, 180, 255, 0.05);
+      overflow: visible;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
     }
 
     .panel::before {
       content: '';
       position: absolute;
       inset: 0 0 auto 0;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(0, 180, 255, 0.72) 0%, rgba(0, 180, 255, 0.2) 55%, rgba(255, 42, 75, 0.65) 100%);
+      height: 2px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.92) 0%, rgba(0, 180, 255, 0.35) 48%, rgba(255, 42, 75, 0.72) 100%);
       pointer-events: none;
+    }
+
+    .panel::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 22px;
+      height: 2px;
+      background: rgba(255, 42, 75, 0.7);
+      transform: rotate(-45deg);
+      transform-origin: bottom right;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 228, 255, 0.56);
     }
 
     .panel.is-flash {
@@ -664,34 +700,49 @@
     .link-arrow { margin-left: auto; font-size: 0.86rem; color: rgba(0, 180, 255, 0.62); }
     .hud-link:nth-child(even) .link-arrow { color: rgba(255, 42, 75, 0.66); }
 
-    /* ---------- CENTER: Arc-Reactor Core + Voice Command Portal ---------- */
+    /* ---------- CENTER: Arc-Reactor Core + Floating Command Dock ---------- */
     .core-panel {
-      flex: 1.28;
+      flex: none;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       text-align: center;
-      gap: 9px;
+      gap: 14px;
+      padding: 26px 22px 24px;
       background:
-        radial-gradient(circle at 36% 38%, rgba(0, 180, 255, 0.11) 0%, transparent 56%),
-        radial-gradient(circle at 68% 60%, rgba(255, 42, 75, 0.10) 0%, transparent 56%),
-        var(--panel);
+        radial-gradient(circle at 50% 24%, rgba(0, 212, 255, 0.18) 0%, rgba(255, 42, 75, 0.08) 38%, transparent 66%),
+        linear-gradient(160deg, rgba(8, 16, 33, 0.9) 0%, rgba(4, 8, 18, 0.95) 100%);
+    }
+
+    .command-dock {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      padding: 15px 14px 16px;
+      clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
+      background: rgba(4, 10, 22, 0.74);
+      border: 1px solid rgba(0, 212, 255, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     .reactor-stage {
       position: relative;
-      width: min(198px, 46vw);
+      width: min(236px, 56vw);
       aspect-ratio: 1 / 1;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      margin: 2px auto 0;
     }
 
     .reactor-halo {
       position: absolute;
-      inset: 6%;
+      inset: 2%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 180, 255, 0.32) 0%, rgba(255, 42, 75, 0.18) 46%, transparent 72%);
-      filter: blur(24px);
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.42) 0%, rgba(255, 42, 75, 0.2) 48%, transparent 74%);
+      filter: blur(28px);
       animation: coreBreathe 3.8s ease-in-out infinite;
       transition: background 0.3s ease;
     }
@@ -708,8 +759,8 @@
     .reactor-heart {
       position: relative;
       z-index: 3;
-      width: 78px;
-      height: 78px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -2206,34 +2257,41 @@
     body.is-ready .hud-main .col--right { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
     body.is-ready .social-matrix-section { opacity: 1; transform: translateY(0); transition-delay: 0.38s; }
 
-    /* Command Profile Header */
+    /* Command Profile Header (Chamfered Mark-IX Top Deck) */
     .cmd-header {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 18px 22px;
-      border-radius: 18px;
+      padding: 20px 24px;
+      border-radius: 0;
+      clip-path: polygon(0 16px, 16px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 28px 100%, 0 calc(100% - 28px));
       background:
-        linear-gradient(125deg, rgba(6, 14, 28, 0.88), rgba(10, 18, 36, 0.78));
-      border: 1px solid rgba(0, 212, 255, 0.3);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 38px -16px rgba(0, 180, 255, 0.55);
+        radial-gradient(circle at 10% 50%, rgba(0, 212, 255, 0.14), transparent 44%),
+        radial-gradient(circle at 92% 20%, rgba(255, 42, 75, 0.12), transparent 42%),
+        linear-gradient(125deg, rgba(6, 14, 28, 0.92), rgba(10, 18, 36, 0.86));
+      border: 1px solid rgba(0, 212, 255, 0.36);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       overflow: hidden;
     }
     .cmd-header::before {
       content: '';
       position: absolute;
-      inset: 0;
-      padding: 1px;
-      border-radius: 18px;
-      background: linear-gradient(115deg, rgba(0, 212, 255, 0.65), rgba(255, 42, 75, 0.42), rgba(0, 180, 255, 0.18), rgba(0, 212, 255, 0.65));
-      background-size: 260% 260%;
-      animation: borderShimmer 8s linear infinite;
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #00f0ff, rgba(0, 180, 255, 0.35), #ff2a4b, #00f0ff);
+      background-size: 240% 100%;
+      animation: borderShimmer 7s linear infinite;
       pointer-events: none;
+    }
+    .cmd-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
     @keyframes borderShimmer {
       0% { background-position: 0% 50%; }
@@ -2454,16 +2512,24 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      padding: 15px;
-      border-radius: 14px;
-      background: linear-gradient(150deg, rgba(8, 15, 29, 0.86), rgba(6, 10, 20, 0.92));
-      border: 1px solid rgba(0, 180, 255, 0.24);
-      transition: transform 0.26s var(--ease-spring), border-color 0.24s ease, box-shadow 0.24s ease;
+      padding: 16px;
+      border-radius: 0;
+      clip-path: polygon(0 12px, 12px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 18px 100%, 0 calc(100% - 18px));
+      background: linear-gradient(150deg, rgba(8, 16, 32, 0.9), rgba(5, 9, 19, 0.95));
+      border: 1px solid rgba(0, 212, 255, 0.26);
+      transition: transform 0.26s var(--ease-spring), border-color 0.24s ease;
+    }
+    .social-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.8), transparent 75%);
+      pointer-events: none;
     }
     .social-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(0, 212, 255, 0.56);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px -10px rgba(0, 212, 255, 0.65);
+      border-color: rgba(0, 228, 255, 0.62);
     }
     .social-card--ig:hover {
       border-color: rgba(244, 114, 182, 0.6);
@@ -2846,40 +2912,18 @@
         </div>
       </div>
       <div class="cmd-header-actions">
-        <button type="button" class="cmd-update-btn" id="btn-cmd-update-photo">Update Photo</button>
+        <div class="cmd-btn-row">
+          <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
+          <input type="file" id="boss-photo-input" accept="image/*" hidden />
+          <button type="button" class="cmd-update-btn" id="btn-cmd-update-photo">Update Photo</button>
+        </div>
         <span class="cmd-source-note" id="cmd-photo-source">Avatar: Auto-syncing</span>
       </div>
     </section>
 
     <main class="hud-main">
-      <!-- LEFT COLUMN: Profile Card + Quick-Launch Socials -->
+      <!-- LEFT COLUMN: Quick-Launch Socials (Duplicate profile card removed) -->
       <div class="col col--left">
-        <section class="panel profile-card" aria-label="User profile">
-          <div class="avatar-ring">
-            <img
-              src="profile.png"
-              alt="Anubhav Pandey"
-              class="avatar-img"
-              id="hud-avatar-img"
-              width="90"
-              height="90"
-              onerror="this.dataset.missing='1';this.hidden=true;const fb=document.getElementById('hud-avatar-fallback');if(fb)fb.hidden=false;"
-            />
-            <div class="avatar-fallback" id="hud-avatar-fallback" hidden>AP</div>
-          </div>
-          <input type="file" id="boss-photo-input" accept="image/*" hidden />
-          <button type="button" class="avatar-change-btn" id="btn-change-photo">Update Photo</button>
-          <h1 class="profile-name">ANUBHAV PANDEY</h1>
-          <p class="profile-role">B.Sc. Data Science (2nd Yr) &middot; Mumbai University<br />Sheth M.K. Degree College</p>
-          <div class="badge-row">
-            <span class="online-badge">
-              <span class="led led--ok" aria-hidden="true"></span>
-              ONLINE
-            </span>
-            <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
-          </div>
-        </section>
-
         <section class="panel links-panel" aria-label="Quick-launch links">
           <h2 class="panel-head"><span>Quick Launch</span><span class="panel-head-meta">06 Nodes</span></h2>
           <nav class="links-list">
@@ -2954,6 +2998,7 @@
             <span id="core-status-text">JARVIS ONLINE</span>
           </div>
 
+          <div class="command-dock">
           <!-- Primary Voice Command (Mic) Button -->
           <button type="button" class="mic-btn" id="btn-mic" aria-pressed="false">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3004,6 +3049,7 @@
             <button type="button" class="pill-btn pill-btn--primary" id="btn-replay">&#8635; Replay Greeting</button>
             <button type="button" class="pill-btn" id="btn-wake-mode" aria-pressed="false" title="Listen continuously for Hey Siri Jarvis / Hey Jarvis / Jarvis">Wake Mode: Off</button>
             <button type="button" class="pill-btn" id="btn-mute" aria-pressed="false">Mute</button>
+          </div>
           </div>
         </section>
 
@@ -4562,7 +4608,7 @@
         speakText(getPendingTasksSpeech(), { tag: 'TASKS', force: true });
       });
 
-      bioBtn.addEventListener('click', () => {
+      if (bioBtn) bioBtn.addEventListener('click', () => {
         executeCommand('tell me my bio');
       });
 

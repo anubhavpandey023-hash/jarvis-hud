@@ -1692,6 +1692,35 @@
       box-shadow: none;
     }
 
+    .bio-welcome-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bio-welcome-actions[hidden] { display: none; }
+    .bio-btn-enter {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(46, 242, 165, 0.72);
+      background: linear-gradient(135deg, rgba(46, 242, 165, 0.24), rgba(0, 180, 255, 0.22));
+      color: #e8fff6;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 24px -6px rgba(46, 242, 165, 0.65);
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease;
+    }
+    .bio-btn-enter:hover {
+      transform: translateY(-1px) scale(1.02);
+      background: linear-gradient(135deg, rgba(46, 242, 165, 0.38), rgba(0, 180, 255, 0.34));
+    }
+
     .bio-subnote {
       margin: 0;
       font-family: var(--font-mono);
@@ -3711,6 +3740,12 @@
       <p class="bio-status" id="bio-status">Face recognition ready</p>
       <div class="bio-timer" id="bio-timer" hidden>05:00</div>
 
+      <!-- Shown cleanly to first-time / unenrolled public visitors (never blocks them!) -->
+      <div class="bio-welcome-actions" id="bio-welcome-actions" hidden>
+        <button type="button" class="bio-btn-enter" id="bio-enter-setup-btn">Enter &amp; Set Up My HUD</button>
+        <button type="button" class="bio-btn-action" id="bio-enroll-own-btn">Enroll My Own Face / PIN</button>
+      </div>
+
       <button type="button" class="bio-btn-action" id="bio-action-btn">ENROLL FACE</button>
       <button type="button" class="bio-pass-toggle" id="bio-passcode-toggle">USE PASSCODE</button>
       <form class="bio-pass-form" id="bio-passcode-form" hidden>
@@ -3917,6 +3952,8 @@
           <button type="button" class="pill-btn pill-btn--social" id="btn-social-hub-top">Social Hub</button>
           <button type="button" class="pill-btn pill-btn--caps" id="btn-capabilities-top">Capabilities</button>
           <button type="button" class="pill-btn pill-btn--user" id="btn-switch-user">Switch User / Edit Profile</button>
+          <button type="button" class="pill-btn" id="btn-lock-hud" title="Lock HUD with your enrolled Face Scan or PIN">Lock HUD</button>
+          <button type="button" class="pill-btn" id="btn-reset-security" title="Clear your locally saved Face Scan &amp; PIN">Reset Security</button>
           <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
           <input type="file" id="boss-photo-input" accept="image/*" hidden />
           <button type="button" class="cmd-update-btn" id="btn-cmd-update-photo">Update Photo</button>
@@ -6073,6 +6110,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       const BOSS_PHOTO_KEY = 'jarvis_boss_photo';
       const WEBAUTHN_ID_KEY = 'jarvis_webauthn_id';
       const WEBAUTHN_LOCK_KEY = 'jarvis_webauthn_lock_until';
+      const USER_PIN_HASH_KEY = 'jarvis_user_pin_hash';
       const FALLBACK_HASH_KEY = 'jarvis_fallback_hash';
       const FALLBACK_ATTEMPTS_KEY = 'jarvis_passcode_attempts';
       const RECOVERY_EMAIL_KEY = 'jarvis_recovery_email';
@@ -6091,8 +6129,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
       const bioLockEl = document.getElementById('bio-lock');
       const bioCardEl = document.getElementById('bio-card');
+      const bioTitleEl = document.getElementById('bio-title');
       const bioStatusEl = document.getElementById('bio-status');
       const bioTimerEl = document.getElementById('bio-timer');
+      const bioWelcomeActions = document.getElementById('bio-welcome-actions');
+      const bioEnterSetupBtn = document.getElementById('bio-enter-setup-btn');
+      const bioEnrollOwnBtn = document.getElementById('bio-enroll-own-btn');
       const bioActionBtn = document.getElementById('bio-action-btn');
       const bioPassToggle = document.getElementById('bio-passcode-toggle');
       const bioPassForm = document.getElementById('bio-passcode-form');
@@ -6244,12 +6286,16 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
       const getSavedFallbackHash = () => {
         try {
-          const val = (localStorage.getItem(FALLBACK_HASH_KEY) || '').trim().toLowerCase();
-          return /^[0-9a-f]{64}$/.test(val) ? val : '';
+          const userPin = (localStorage.getItem(USER_PIN_HASH_KEY) || '').trim().toLowerCase();
+          if (/^[0-9a-f]{64}$/.test(userPin)) return userPin;
+          const legacy = (localStorage.getItem(FALLBACK_HASH_KEY) || '').trim().toLowerCase();
+          return /^[0-9a-f]{64}$/.test(legacy) ? legacy : '';
         } catch {
           return '';
         }
       };
+
+      const hasLocalSecurityEnrolled = () => Boolean(getSavedFaceRef() || getSavedFallbackHash());
 
       const getFailedAttempts = () => {
         try {
@@ -6693,6 +6739,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           }
           const newHash = await sha256Hex(entered);
           try {
+            localStorage.setItem(USER_PIN_HASH_KEY, newHash);
             localStorage.setItem(FALLBACK_HASH_KEY, newHash);
             localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
           } catch {}
@@ -6700,8 +6747,8 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           syncPasscodeUI();
           bioCardEl.classList.remove('is-denied');
           bioStatusEl.className = 'bio-status is-success';
-          bioStatusEl.textContent = 'Fallback passcode saved (SHA-256)';
-          bioSubnoteEl.textContent = 'Only the lowercase 64-char SHA-256 hash is stored locally.';
+          bioStatusEl.textContent = 'Your personal PIN is saved (SHA-256)';
+          bioSubnoteEl.textContent = 'Only your lowercase 64-char SHA-256 hash is stored in this browser.';
           return;
         }
 
@@ -6833,6 +6880,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         }
         const newHash = await sha256Hex(nextPass);
         try {
+          localStorage.setItem(USER_PIN_HASH_KEY, newHash);
           localStorage.setItem(FALLBACK_HASH_KEY, newHash);
           localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
           localStorage.removeItem(WEBAUTHN_LOCK_KEY);
@@ -6921,6 +6969,67 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           otpFeedbackEl.textContent = 'EmailJS config saved locally in this browser.';
         });
 
+        const showEnrollControls = () => {
+          if (bioWelcomeActions) bioWelcomeActions.hidden = true;
+          bioActionBtn.hidden = false;
+          bioPassToggle.hidden = !hasSubtleCrypto();
+          bioForgotBtn.hidden = false;
+          bioResetBtn.hidden = false;
+          if (bioTitleEl) bioTitleEl.textContent = 'J.A.R.V.I.S. SECURITY';
+          syncPasscodeUI();
+          syncFaceUI();
+          bioSubnoteEl.textContent = 'Enroll your own webcam Face Scan or personal SHA-256 PIN (local only).';
+        };
+
+        const showUnenrolledWelcome = () => {
+          if (bioWelcomeActions) bioWelcomeActions.hidden = false;
+          bioActionBtn.hidden = true;
+          bioPassToggle.hidden = true;
+          bioPassForm.hidden = true;
+          otpPanelEl.hidden = true;
+          bioForgotBtn.hidden = true;
+          bioResetBtn.hidden = true;
+          if (bioTitleEl) bioTitleEl.textContent = 'J.A.R.V.I.S. // MK-IX ACCESS';
+          bioStatusEl.className = 'bio-status';
+          bioStatusEl.textContent = 'No personal lock enrolled in this browser';
+          bioSubnoteEl.textContent = 'Public edition \u2022 Your Face Scan & PIN stay strictly local. Designed by Anubhav Pandey.';
+        };
+
+        if (bioEnterSetupBtn) {
+          bioEnterSetupBtn.addEventListener('click', () => {
+            unlockHud('WELCOME \u2022 INITIALIZING YOUR HUD');
+          });
+        }
+        if (bioEnrollOwnBtn) {
+          bioEnrollOwnBtn.addEventListener('click', showEnrollControls);
+        }
+
+        // Header Lock HUD & Reset Security buttons
+        const lockHudBtn = document.getElementById('btn-lock-hud');
+        const resetSecBtn = document.getElementById('btn-reset-security');
+        if (lockHudBtn) {
+          lockHudBtn.addEventListener('click', () => {
+            if (!hasLocalSecurityEnrolled()) {
+              setReadout('SEC', 'No personal Face Scan or PIN enrolled yet. Reloading to security setup...', false, true);
+            }
+            window.location.reload();
+          });
+        }
+        if (resetSecBtn) {
+          resetSecBtn.addEventListener('click', () => {
+            try {
+              localStorage.removeItem(FACE_REF_KEY);
+              localStorage.removeItem(FACE_SIG_KEY);
+              localStorage.removeItem(USER_PIN_HASH_KEY);
+              localStorage.removeItem(FALLBACK_HASH_KEY);
+              localStorage.removeItem(WEBAUTHN_ID_KEY);
+              localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+              localStorage.removeItem(WEBAUTHN_LOCK_KEY);
+            } catch {}
+            setReadout('SEC', 'Your local Face Scan & PIN lock were cleared. You can re-enroll anytime.', false, true);
+          });
+        }
+
         bioResetBtn.addEventListener('click', () => {
           stopCamera();
           if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
@@ -6932,6 +7041,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             localStorage.removeItem(FACE_REF_KEY);
             localStorage.removeItem(FACE_SIG_KEY);
             localStorage.removeItem(WEBAUTHN_ID_KEY);
+            localStorage.removeItem(USER_PIN_HASH_KEY);
             localStorage.removeItem(FALLBACK_HASH_KEY);
             localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
             localStorage.removeItem(WEBAUTHN_LOCK_KEY);
@@ -6943,28 +7053,30 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           bioPassForm.hidden = true;
           setControlsDisabled(false);
           syncPasscodeUI();
-          syncFaceUI();
-          bioSubnoteEl.textContent = 'Cleared saved face data, passcode hash, and lockout timer.';
+          showUnenrolledWelcome();
         });
 
         // Local file:// autolaunch bypasses lock since camera/WebCrypto require HTTPS/localhost
         if (!window.isSecureContext) {
-          bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Face Scan requires HTTPS or localhost';
-          bioSubnoteEl.textContent = 'Face Recognition & SHA-256 passcode lock activate automatically on HTTPS (GitHub Pages) or localhost.';
-          bioActionBtn.hidden = true;
-          bioPassToggle.hidden = !hasSubtleCrypto();
-          bioFallbackBtn.hidden = false;
-          bioFallbackBtn.addEventListener('click', () => unlockHud('LOCAL PREVIEW UNLOCKED'));
+          showUnenrolledWelcome();
           if (window.location.protocol === 'file:' && isAutoLaunch) {
             unlockHud('LOCAL BOOT \u2022 WELCOME, BOSS');
           }
           return;
         }
 
-        syncFaceUI();
-        syncLockoutTimer();
         bioActionBtn.addEventListener('click', runFaceFlow);
+        if (!hasLocalSecurityEnrolled()) {
+          showUnenrolledWelcome();
+        } else {
+          if (bioWelcomeActions) bioWelcomeActions.hidden = true;
+          bioActionBtn.hidden = false;
+          bioPassToggle.hidden = !hasSubtleCrypto();
+          bioForgotBtn.hidden = false;
+          bioResetBtn.hidden = false;
+          syncFaceUI();
+          syncLockoutTimer();
+        }
       };
 
       initBiometricLock();

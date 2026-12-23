@@ -46,14 +46,16 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background:
         radial-gradient(ellipse 64% 58% at 18% 18%, rgba(0, 180, 255, 0.13) 0%, transparent 62%),
         radial-gradient(ellipse 58% 54% at 86% 84%, rgba(255, 42, 75, 0.13) 0%, transparent 62%),
         radial-gradient(ellipse 75% 65% at 50% 48%, #0d1322 0%, #090c14 54%, var(--bg) 100%);
+      background-attachment: fixed;
       color: var(--text);
       font-family: var(--font-sans);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       -webkit-font-smoothing: antialiased;
       text-size-adjust: 100%;
     }
@@ -256,16 +258,19 @@
     .hud-shell {
       position: relative;
       z-index: 2;
-      width: 100vw;
-      height: 100dvh;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      height: auto;
       padding:
         max(14px, env(safe-area-inset-top))
         max(18px, env(safe-area-inset-right))
-        max(16px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-bottom))
         max(18px, env(safe-area-inset-left));
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      gap: 13px;
+      grid-template-rows: auto auto auto auto;
+      gap: 14px;
       opacity: 0;
       transform: scale(0.988);
       transition: opacity 0.55s var(--ease-out) 0.06s, transform 0.55s var(--ease-out) 0.06s;
@@ -2175,6 +2180,460 @@
         transform: scale(1);
       }
     }
+
+    /* ---------- Modern Animated Command Hub Upgrades ---------- */
+    .panel {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .panel:hover {
+      border-color: rgba(0, 212, 255, 0.44);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), 0 0 28px -10px rgba(0, 180, 255, 0.42);
+    }
+
+    /* Animated stagger entrance after unlock */
+    .cmd-header,
+    .hud-main .col,
+    .social-matrix-section {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.is-ready .cmd-header { opacity: 1; transform: translateY(0); transition-delay: 0.04s; }
+    body.is-ready .hud-main .col--left { opacity: 1; transform: translateY(0); transition-delay: 0.14s; }
+    body.is-ready .hud-main .col--center { opacity: 1; transform: translateY(0); transition-delay: 0.22s; }
+    body.is-ready .hud-main .col--right { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+    body.is-ready .social-matrix-section { opacity: 1; transform: translateY(0); transition-delay: 0.38s; }
+
+    /* Command Profile Header */
+    .cmd-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background:
+        linear-gradient(125deg, rgba(6, 14, 28, 0.88), rgba(10, 18, 36, 0.78));
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 0 38px -16px rgba(0, 180, 255, 0.55);
+      overflow: hidden;
+    }
+    .cmd-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: 18px;
+      background: linear-gradient(115deg, rgba(0, 212, 255, 0.65), rgba(255, 42, 75, 0.42), rgba(0, 180, 255, 0.18), rgba(0, 212, 255, 0.65));
+      background-size: 260% 260%;
+      animation: borderShimmer 8s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    @keyframes borderShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .cmd-header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+    .cmd-avatar-ring {
+      position: relative;
+      flex: 0 0 auto;
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+    }
+    .cmd-avatar-arc {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 212, 255, 0.68);
+      border-top-color: #00f0ff;
+      border-bottom-color: rgba(255, 42, 75, 0.58);
+      animation: spin 11s linear infinite;
+      box-shadow: 0 0 22px -4px rgba(0, 212, 255, 0.65);
+      pointer-events: none;
+    }
+    .cmd-avatar-img,
+    .cmd-avatar-fallback {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(124, 232, 255, 0.65);
+      background: radial-gradient(circle at 35% 35%, rgba(0, 180, 255, 0.28), rgba(6, 12, 24, 0.96));
+    }
+    .cmd-avatar-fallback {
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #c8f3ff;
+    }
+    .cmd-avatar-img[hidden],
+    .cmd-avatar-fallback[hidden] { display: none; }
+    .cmd-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .cmd-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .cmd-name {
+      margin: 0;
+      font-size: clamp(1.12rem, 2.2vw, 1.48rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f0f9ff;
+      text-shadow: 0 0 18px rgba(0, 180, 255, 0.35);
+    }
+    .cmd-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(46, 242, 165, 0.1);
+      border: 1px solid rgba(46, 242, 165, 0.42);
+      color: #6df9c2;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .cmd-bio {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: rgba(206, 226, 248, 0.82);
+      max-width: 68ch;
+    }
+    .cmd-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .cmd-tag-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 180, 255, 0.34);
+      background: rgba(0, 180, 255, 0.1);
+      color: #96e4ff;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .cmd-header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .cmd-update-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.48);
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.2), rgba(0, 96, 196, 0.22));
+      color: #e6f8ff;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cmd-update-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.36), rgba(0, 120, 220, 0.34));
+      box-shadow: 0 0 20px -4px rgba(0, 212, 255, 0.72);
+    }
+    .cmd-source-note {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(178, 206, 232, 0.58);
+    }
+
+    /* ---------- LIVE SOCIAL MATRIX ---------- */
+    .social-matrix-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px 20px;
+      margin-top: 2px;
+    }
+    .matrix-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .matrix-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #dff6ff;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid rgba(46, 242, 165, 0.45);
+      background: rgba(46, 242, 165, 0.1);
+      color: #6df9c2;
+    }
+    .live-pill.is-cached {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+      color: #fcd34d;
+    }
+    .live-pill.is-offline {
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: livePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.38; transform: scale(0.78); }
+    }
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .social-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 15px;
+      border-radius: 14px;
+      background: linear-gradient(150deg, rgba(8, 15, 29, 0.86), rgba(6, 10, 20, 0.92));
+      border: 1px solid rgba(0, 180, 255, 0.24);
+      transition: transform 0.26s var(--ease-spring), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .social-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 212, 255, 0.56);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px -10px rgba(0, 212, 255, 0.65);
+    }
+    .social-card--ig:hover {
+      border-color: rgba(244, 114, 182, 0.6);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px -10px rgba(236, 72, 153, 0.55);
+    }
+    .social-card--yt:hover {
+      border-color: rgba(255, 42, 75, 0.62);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px -10px rgba(255, 42, 75, 0.58);
+    }
+    .social-card--pf:hover {
+      border-color: rgba(46, 242, 165, 0.56);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px -10px rgba(46, 242, 165, 0.52);
+    }
+    .social-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .social-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e8f6ff;
+    }
+    .social-gh-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .social-gh-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(0, 212, 255, 0.55);
+      background: rgba(0, 180, 255, 0.14);
+    }
+    .social-stats {
+      display: flex;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: #b7d7f4;
+    }
+    .social-stats strong {
+      display: block;
+      font-size: 0.96rem;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-repo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gh-repo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0, 180, 255, 0.06);
+      border: 1px solid rgba(0, 180, 255, 0.16);
+      text-decoration: none;
+      color: #cceaff;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .gh-repo-item:hover {
+      background: rgba(0, 180, 255, 0.16);
+      border-color: rgba(0, 212, 255, 0.48);
+      color: #fff;
+    }
+    .gh-repo-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .gh-repo-meta {
+      flex: 0 0 auto;
+      font-size: 0.56rem;
+      color: rgba(178, 206, 232, 0.72);
+    }
+    .social-copy {
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: rgba(196, 218, 240, 0.8);
+    }
+    .social-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .social-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.06em;
+      color: #d6e9fc;
+    }
+    .social-btn-row {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .social-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 180, 255, 0.42);
+      background: rgba(0, 180, 255, 0.14);
+      color: #e6f7ff;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .social-cta:hover {
+      background: rgba(0, 180, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .social-cta--ig { border-color: rgba(244, 114, 182, 0.45); background: rgba(236, 72, 153, 0.14); color: #ffd4eb; }
+    .social-cta--ig:hover { background: rgba(236, 72, 153, 0.28); }
+    .social-cta--yt { border-color: rgba(255, 42, 75, 0.45); background: rgba(255, 42, 75, 0.14); color: #ffd5dc; }
+    .social-cta--yt:hover { background: rgba(255, 42, 75, 0.28); }
+    .social-cta--pf { border-color: rgba(46, 242, 165, 0.45); background: rgba(46, 242, 165, 0.12); color: #c7ffea; }
+    .social-cta--pf:hover { background: rgba(46, 242, 165, 0.26); }
+    .yt-feed-slot {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px dashed rgba(255, 42, 75, 0.34);
+      background: rgba(255, 42, 75, 0.05);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      line-height: 1.45;
+      color: rgba(255, 200, 210, 0.78);
+    }
+
+    @media (max-width: 1180px) {
+      .social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .cmd-header { flex-direction: column; align-items: flex-start; padding: 15px 16px; }
+      .cmd-header-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .social-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -2354,6 +2813,44 @@
       </div>
     </header>
 
+    <!-- Command Profile Header (Auto-pulled from GitHub API + 1-time photo scan/upload) -->
+    <section class="cmd-header" aria-label="Command Profile Header">
+      <div class="cmd-header-left">
+        <div class="cmd-avatar-ring">
+          <span class="cmd-avatar-arc" aria-hidden="true"></span>
+          <img
+            src="profile.png"
+            alt="Anubhav Pandey"
+            class="cmd-avatar-img"
+            id="cmd-header-avatar"
+            width="66"
+            height="66"
+            onerror="this.hidden=true;const fb=document.getElementById('cmd-header-avatar-fallback');if(fb)fb.hidden=false;"
+          />
+          <span class="cmd-avatar-fallback" id="cmd-header-avatar-fallback" hidden>AP</span>
+        </div>
+        <div class="cmd-identity">
+          <div class="cmd-name-row">
+            <h1 class="cmd-name" id="cmd-header-name">ANUBHAV PANDEY</h1>
+            <span class="cmd-status-pill">
+              <span class="led led--ok" aria-hidden="true"></span>
+              ONLINE &bull; MUMBAI
+            </span>
+          </div>
+          <p class="cmd-bio" id="cmd-header-bio">2nd-year B.Sc. Data Science student (Mumbai University) building Jarvis AI, data workflows, and web experiences.</p>
+          <div class="cmd-tags">
+            <span class="cmd-tag-pill">B.Sc. Data Science</span>
+            <span class="cmd-tag-pill">Developer</span>
+            <span class="cmd-tag-pill">Creator</span>
+          </div>
+        </div>
+      </div>
+      <div class="cmd-header-actions">
+        <button type="button" class="cmd-update-btn" id="btn-cmd-update-photo">Update Photo</button>
+        <span class="cmd-source-note" id="cmd-photo-source">Avatar: Auto-syncing</span>
+      </div>
+    </section>
+
     <main class="hud-main">
       <!-- LEFT COLUMN: Profile Card + Quick-Launch Socials -->
       <div class="col col--left">
@@ -2371,7 +2868,7 @@
             <div class="avatar-fallback" id="hud-avatar-fallback" hidden>AP</div>
           </div>
           <input type="file" id="boss-photo-input" accept="image/*" hidden />
-          <button type="button" class="avatar-change-btn" id="btn-change-photo">Change Photo</button>
+          <button type="button" class="avatar-change-btn" id="btn-change-photo">Update Photo</button>
           <h1 class="profile-name">ANUBHAV PANDEY</h1>
           <p class="profile-role">B.Sc. Data Science (2nd Yr) &middot; Mumbai University<br />Sheth M.K. Degree College</p>
           <div class="badge-row">
@@ -2574,6 +3071,112 @@
         </section>
       </div>
     </main>
+
+    <!-- LIVE SOCIAL MATRIX -->
+    <section class="panel social-matrix-section" id="social-matrix" aria-label="Live Social Matrix">
+      <div class="matrix-head">
+        <h2 class="matrix-title">
+          <span>LIVE SOCIAL MATRIX</span>
+          <span class="live-pill is-offline" id="gh-live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="gh-live-label">SYNCING</span>
+          </span>
+        </h2>
+        <span class="cmd-source-note" id="matrix-updated-at">Real-time GitHub API &middot; Safe static social links</span>
+      </div>
+
+      <div class="social-grid">
+        <!-- GitHub Live Card -->
+        <article class="social-card" aria-label="GitHub Live Activity">
+          <div class="social-card-head">
+            <span class="social-brand">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              <span>GitHub</span>
+            </span>
+            <span class="cmd-source-note">@anubhavpandey023-hash</span>
+          </div>
+
+          <div class="social-gh-top">
+            <img class="social-gh-avatar" id="gh-card-avatar" alt="GitHub avatar" hidden />
+            <div class="social-stats">
+              <span><strong id="gh-followers">--</strong>Followers</span>
+              <span><strong id="gh-repos-count">--</strong>Repos</span>
+            </div>
+          </div>
+
+          <ul class="gh-repo-list" id="gh-repo-list">
+            <li class="gh-repo-item"><span class="gh-repo-name">Loading latest repos...</span></li>
+          </ul>
+
+          <div class="social-btn-row">
+            <a href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer" class="social-cta">Open GitHub &#8599;</a>
+          </div>
+        </article>
+
+        <!-- Instagram Creator Card -->
+        <article class="social-card social-card--ig" aria-label="Instagram Creator Profile">
+          <div class="social-card-head">
+            <span class="social-brand">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <span>Instagram</span>
+            </span>
+            <span class="cmd-source-note">Creator</span>
+          </div>
+          <p class="social-copy"><strong>@pandey_brothers_53</strong> &mdash; Lifestyle, rides, brotherhood, and daily reels straight from Mumbai. Plus personal feed <strong>@anubhav.forsureee</strong>.</p>
+          <div class="social-tags">
+            <span class="social-chip">Reels</span>
+            <span class="social-chip">Travel</span>
+            <span class="social-chip">Mumbai</span>
+          </div>
+          <div class="social-btn-row">
+            <a href="https://www.instagram.com/pandey_brothers_53/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--ig">@pandey_brothers_53 &#8599;</a>
+            <a href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--ig">Personal &#8599;</a>
+          </div>
+        </article>
+
+        <!-- YouTube Dual-Channel Card -->
+        <article class="social-card social-card--yt" aria-label="YouTube Channels">
+          <div class="social-card-head">
+            <span class="social-brand">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z"/></svg>
+              <span>YouTube</span>
+            </span>
+            <span class="cmd-source-note">Dual Channel</span>
+          </div>
+          <p class="social-copy"><strong>Anubhav pandey</strong> &amp; <strong>PandeyJii Vloggers</strong> &mdash; Lifestyle, Travel &amp; Fitness Vlogs, bikes, and tech builds.</p>
+          <div class="social-tags">
+            <span class="social-chip">Lifestyle</span>
+            <span class="social-chip">Travel</span>
+            <span class="social-chip">Fitness Vlogs</span>
+          </div>
+          <div class="yt-feed-slot" id="yt-feed-slot">RSS / latest video slot ready &mdash; connect a YouTube RSS-to-JSON feed or embed URL to show newest uploads here.</div>
+          <div class="social-btn-row">
+            <a href="https://www.youtube.com/results?search_query=PandeyJii+Vloggers" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--yt">PandeyJii Vloggers &#8599;</a>
+            <a href="https://www.youtube.com/results?search_query=Anubhav+pandey" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--yt">Anubhav pandey &#8599;</a>
+          </div>
+        </article>
+
+        <!-- Portfolio Launch Card -->
+        <article class="social-card social-card--pf" aria-label="Portfolio Launch">
+          <div class="social-card-head">
+            <span class="social-brand">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+              <span>Portfolio</span>
+            </span>
+            <span class="cmd-source-note">GitHub Pages</span>
+          </div>
+          <p class="social-copy">Explore live Data Science projects, Jarvis AI assistant architecture, skills, and interactive showcase hosted on GitHub Pages.</p>
+          <div class="social-tags">
+            <span class="social-chip">Python</span>
+            <span class="social-chip">Data Science</span>
+            <span class="social-chip">Jarvis AI</span>
+          </div>
+          <div class="social-btn-row">
+            <a href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--pf">Launch Portfolio &#8599;</a>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 
   <!-- Free AI Key Settings Modal (stored ONLY in localStorage) -->
@@ -4127,24 +4730,67 @@
         }
       };
 
-      const getBossPhotoSrc = () => {
+      const GH_CACHE_KEY = 'jarvis_gh_cache_v1';
+      const GH_USER = 'anubhavpandey023-hash';
+      // Optional RSS-to-JSON URL for YouTube latest uploads (leave empty to avoid CORS errors)
+      const YOUTUBE_RSS_JSON_URL = '';
+
+      const cmdHeaderAvatar = document.getElementById('cmd-header-avatar');
+      const cmdHeaderAvatarFallback = document.getElementById('cmd-header-avatar-fallback');
+      const cmdHeaderBio = document.getElementById('cmd-header-bio');
+      const cmdPhotoSource = document.getElementById('cmd-photo-source');
+      const cmdUpdatePhotoBtn = document.getElementById('btn-cmd-update-photo');
+
+      const getCachedGitHub = () => {
+        try {
+          const raw = localStorage.getItem(GH_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const getBossPhotoMeta = () => {
         try {
           const custom = (localStorage.getItem(BOSS_PHOTO_KEY) || '').trim();
-          if (custom.startsWith('data:image/')) return custom;
+          if (custom.startsWith('data:image/')) return { src: custom, label: 'Custom Photo' };
           const enrolled = getSavedFaceRef();
-          if (enrolled.startsWith('data:image/')) return enrolled;
+          if (enrolled.startsWith('data:image/')) return { src: enrolled, label: 'Face Scan' };
+          const ghCache = getCachedGitHub();
+          const ghAvatar = ghCache && ghCache.profile && typeof ghCache.profile.avatar_url === 'string'
+            ? ghCache.profile.avatar_url.trim()
+            : '';
+          if (ghAvatar.startsWith('https://')) return { src: ghAvatar, label: 'GitHub Live' };
         } catch {}
-        return '';
+        return { src: '', label: 'Local Default' };
+      };
+
+      const getBossPhotoSrc = () => getBossPhotoMeta().src;
+
+      const applyAvatarEl = (imgEl, fallbackEl, src) => {
+        if (!imgEl || !src) return;
+        imgEl.onerror = () => {
+          imgEl.hidden = true;
+          if (fallbackEl) fallbackEl.hidden = false;
+        };
+        imgEl.onload = () => {
+          imgEl.hidden = false;
+          if (fallbackEl) fallbackEl.hidden = true;
+        };
+        imgEl.src = src;
+        imgEl.hidden = false;
+        if (fallbackEl) fallbackEl.hidden = true;
       };
 
       const applyHudAvatarPhoto = () => {
-        if (!hudAvatarImg) return;
-        const stored = getBossPhotoSrc();
-        if (stored) {
-          hudAvatarImg.src = stored;
-          hudAvatarImg.hidden = false;
-          if (hudAvatarFallback) hudAvatarFallback.hidden = true;
+        const meta = getBossPhotoMeta();
+        if (meta.src) {
+          applyAvatarEl(hudAvatarImg, hudAvatarFallback, meta.src);
+          applyAvatarEl(cmdHeaderAvatar, cmdHeaderAvatarFallback, meta.src);
         }
+        if (cmdPhotoSource) cmdPhotoSource.textContent = `Avatar: ${meta.label}`;
       };
 
       const getSavedFallbackHash = () => {
@@ -4536,6 +5182,9 @@
             try {
               localStorage.setItem(FACE_REF_KEY, dataUrl);
               localStorage.setItem(FACE_SIG_KEY, JSON.stringify(liveSig));
+              if (!localStorage.getItem(BOSS_PHOTO_KEY)) {
+                localStorage.setItem(BOSS_PHOTO_KEY, dataUrl);
+              }
             } catch {}
             stopCamera();
             applyHudAvatarPhoto();
@@ -4751,8 +5400,9 @@
 
       const initBossPhotoUploader = () => {
         applyHudAvatarPhoto();
-        if (!changePhotoBtn || !bossPhotoInput) return;
-        changePhotoBtn.addEventListener('click', () => bossPhotoInput.click());
+        if (!bossPhotoInput) return;
+        if (changePhotoBtn) changePhotoBtn.addEventListener('click', () => bossPhotoInput.click());
+        if (cmdUpdatePhotoBtn) cmdUpdatePhotoBtn.addEventListener('click', () => bossPhotoInput.click());
         bossPhotoInput.addEventListener('change', () => {
           const file = bossPhotoInput.files && bossPhotoInput.files[0];
           if (!file) return;
@@ -4865,6 +5515,149 @@
       };
 
       initBiometricLock();
+
+      /* ---------- 12. Real-Time GitHub API Sync & Live Social Matrix ---------- */
+      const renderGitHubMatrix = (profile, repos, mode) => {
+        const pillEl = document.getElementById('gh-live-pill');
+        const labelEl = document.getElementById('gh-live-label');
+        const updatedEl = document.getElementById('matrix-updated-at');
+        const avatarEl = document.getElementById('gh-card-avatar');
+        const followersEl = document.getElementById('gh-followers');
+        const reposCountEl = document.getElementById('gh-repos-count');
+        const repoListEl = document.getElementById('gh-repo-list');
+
+        if (pillEl && labelEl) {
+          pillEl.classList.remove('is-cached', 'is-offline');
+          if (mode === 'live') {
+            labelEl.textContent = 'LIVE';
+          } else if (mode === 'cached') {
+            pillEl.classList.add('is-cached');
+            labelEl.textContent = 'CACHED';
+          } else {
+            pillEl.classList.add('is-offline');
+            labelEl.textContent = 'OFFLINE';
+          }
+        }
+
+        if (profile && typeof profile === 'object') {
+          if (followersEl && Number.isFinite(profile.followers)) {
+            followersEl.textContent = String(profile.followers);
+          }
+          if (reposCountEl && Number.isFinite(profile.public_repos)) {
+            reposCountEl.textContent = String(profile.public_repos);
+          }
+          if (avatarEl && typeof profile.avatar_url === 'string' && profile.avatar_url.startsWith('https://')) {
+            avatarEl.src = profile.avatar_url;
+            avatarEl.hidden = false;
+          }
+          if (cmdHeaderBio && typeof profile.bio === 'string' && profile.bio.trim()) {
+            cmdHeaderBio.textContent = profile.bio.trim();
+          }
+          applyHudAvatarPhoto();
+        }
+
+        if (repoListEl) {
+          repoListEl.innerHTML = '';
+          if (Array.isArray(repos) && repos.length > 0) {
+            repos.slice(0, 3).forEach((repo) => {
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.className = 'gh-repo-item';
+              const safeUrl = typeof repo.html_url === 'string' && repo.html_url.startsWith('https://')
+                ? repo.html_url
+                : `https://github.com/${GH_USER}`;
+              a.href = safeUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+
+              const nameSpan = document.createElement('span');
+              nameSpan.className = 'gh-repo-name';
+              nameSpan.textContent = String(repo.name || 'repository');
+
+              const metaSpan = document.createElement('span');
+              metaSpan.className = 'gh-repo-meta';
+              const lang = repo.language ? String(repo.language) : 'Code';
+              const stars = Number.isFinite(repo.stargazers_count) && repo.stargazers_count > 0
+                ? ` \u2605${repo.stargazers_count}`
+                : '';
+              const dateLabel = repo.updated_at
+                ? new Date(repo.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                : '';
+              metaSpan.textContent = `${lang}${stars}${dateLabel ? ` \u00b7 ${dateLabel}` : ''}`;
+
+              a.appendChild(nameSpan);
+              a.appendChild(metaSpan);
+              li.appendChild(a);
+              repoListEl.appendChild(li);
+            });
+          } else {
+            const li = document.createElement('li');
+            li.className = 'gh-repo-item';
+            const span = document.createElement('span');
+            span.className = 'gh-repo-name';
+            span.textContent = mode === 'offline' ? 'Offline — open GitHub to view repos' : 'No public repositories found';
+            li.appendChild(span);
+            repoListEl.appendChild(li);
+          }
+        }
+
+        if (updatedEl) {
+          if (mode === 'live') updatedEl.textContent = `GitHub synced live \u00b7 ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+          else if (mode === 'cached') updatedEl.textContent = 'Showing cached GitHub telemetry (rate-limited/offline)';
+          else updatedEl.textContent = 'GitHub API unreachable \u00b7 Showing static hub';
+        }
+      };
+
+      const loadGitHubMatrix = async () => {
+        const cached = getCachedGitHub();
+        if (cached && (cached.profile || cached.repos)) {
+          renderGitHubMatrix(cached.profile, cached.repos, 'cached');
+        }
+        try {
+          const [userResp, reposResp] = await Promise.all([
+            fetch(`https://api.github.com/users/${GH_USER}`, { headers: { Accept: 'application/vnd.github+json' } }),
+            fetch(`https://api.github.com/users/${GH_USER}/repos?sort=updated&per_page=3`, { headers: { Accept: 'application/vnd.github+json' } }),
+          ]);
+          if (!userResp.ok || !reposResp.ok) {
+            throw new Error(`GitHub HTTP ${userResp.status}/${reposResp.status}`);
+          }
+          const profile = await userResp.json();
+          const repos = await reposResp.json();
+          const payload = { profile, repos, fetchedAt: Date.now() };
+          try { localStorage.setItem(GH_CACHE_KEY, JSON.stringify(payload)); } catch {}
+          renderGitHubMatrix(profile, repos, 'live');
+        } catch {
+          if (!cached) renderGitHubMatrix(null, [], 'offline');
+        }
+      };
+
+      const loadOptionalYouTubeSlot = async () => {
+        if (!YOUTUBE_RSS_JSON_URL) return;
+        const slotEl = document.getElementById('yt-feed-slot');
+        if (!slotEl) return;
+        try {
+          const resp = await fetch(YOUTUBE_RSS_JSON_URL);
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const items = Array.isArray(data.items) ? data.items.slice(0, 2) : [];
+          if (!items.length) return;
+          slotEl.innerHTML = '';
+          items.forEach((item) => {
+            const link = document.createElement('a');
+            link.href = typeof item.link === 'string' && item.link.startsWith('https://') ? item.link : 'https://www.youtube.com';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.style.display = 'block';
+            link.style.color = '#ffd5dc';
+            link.style.textDecoration = 'none';
+            link.textContent = `\u25b6 ${String(item.title || 'Latest Video')}`;
+            slotEl.appendChild(link);
+          });
+        } catch {}
+      };
+
+      loadGitHubMatrix();
+      loadOptionalYouTubeSlot();
 
       /* ---------- 10. Optional Live Backend State Sync (via hud_server.py /state.json) ---------- */
       let liveStateActive = /^https?:$/i.test(window.location.protocol);

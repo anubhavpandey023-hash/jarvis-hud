@@ -3728,6 +3728,106 @@
     @media (max-width: 680px) {
       .onboard-choices, .onboard-form { grid-template-columns: 1fr; }
     }
+
+    /* ---------- 5-Step Setup Progress Bar & Guided Checklist ---------- */
+    .setup-progress-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 15px 18px;
+      border-color: rgba(0, 212, 255, 0.38);
+      background: linear-gradient(125deg, rgba(6, 15, 30, 0.9), rgba(8, 18, 36, 0.84));
+    }
+    .setup-progress-panel[hidden] { display: none; }
+    .setup-progress-panel.is-complete {
+      border-color: rgba(46, 242, 165, 0.62);
+      background: linear-gradient(125deg, rgba(5, 24, 18, 0.9), rgba(6, 18, 28, 0.86));
+      box-shadow: 0 0 28px -10px rgba(46, 242, 165, 0.65);
+    }
+    .sp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sp-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #c8f3ff;
+    }
+    .sp-pct-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      background: rgba(0, 180, 255, 0.14);
+      color: #7ce8ff;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .setup-progress-panel.is-complete .sp-pct-badge {
+      border-color: rgba(46, 242, 165, 0.65);
+      background: rgba(46, 242, 165, 0.18);
+      color: #82fbd0;
+      box-shadow: 0 0 14px -2px rgba(46, 242, 165, 0.7);
+    }
+    .sp-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 180, 255, 0.12);
+      border: 1px solid rgba(0, 180, 255, 0.24);
+      overflow: hidden;
+    }
+    .sp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00b4ff, #00f0ff);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.8);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+    .setup-progress-panel.is-complete .sp-fill {
+      background: linear-gradient(90deg, #10b981, #2ef2a5);
+      box-shadow: 0 0 16px rgba(46, 242, 165, 0.9);
+    }
+    .sp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 180, 255, 0.34);
+      background: rgba(0, 180, 255, 0.08);
+      color: #bfe9ff;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+    .sp-chip:hover { transform: translateY(-1px); border-color: #00f0ff; background: rgba(0, 180, 255, 0.2); }
+    .sp-chip.is-done {
+      border-color: rgba(46, 242, 165, 0.52);
+      background: rgba(46, 242, 165, 0.14);
+      color: #82fbd0;
+    }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -3996,6 +4096,22 @@
         </div>
         <span class="cmd-source-note" id="cmd-photo-source">Avatar: Auto-syncing</span>
       </div>
+    </section>
+
+    <!-- 5-Step Personal Setup Progress Bar & Guided Checklist (PERSONAL DECK mode) -->
+    <section class="panel setup-progress-panel" id="setup-progress-panel" hidden aria-label="Personal Jarvis Setup Progress">
+      <div class="sp-head">
+        <h2 class="sp-title">
+          <span class="led led--ok" id="sp-led" aria-hidden="true"></span>
+          <span>PERSONAL SETUP CHECKLIST</span>
+        </h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="sp-pct-badge" id="sp-pct-badge">0% COMPLETE</span>
+          <button type="button" class="caps-try-btn" id="btn-mark-setup-done">Mark Setup Done</button>
+        </div>
+      </div>
+      <div class="sp-track" aria-hidden="true"><div class="sp-fill" id="sp-fill"></div></div>
+      <div class="sp-chips" id="sp-chips"></div>
     </section>
 
     <main class="hud-main">
@@ -6299,12 +6415,31 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         }
       };
 
+      const getScopedPhotoKey = () => {
+        const suffix = getProfileScopeSuffix();
+        return suffix === 'owner' ? `${BOSS_PHOTO_KEY}_owner` : `${BOSS_PHOTO_KEY}_${suffix}`;
+      };
+      const getScopedFaceRefKey = () => {
+        const suffix = getProfileScopeSuffix();
+        return suffix === 'owner' ? OWNER_FACE_REF_KEY : `${FACE_REF_KEY}_${suffix}`;
+      };
+      const getScopedFaceSigKey = () => {
+        const suffix = getProfileScopeSuffix();
+        return suffix === 'owner' ? OWNER_FACE_SIG_KEY : `${FACE_SIG_KEY}_${suffix}`;
+      };
+      const getScopedGuideKey = () => `jarvis_setup_guide_done_${getProfileScopeSuffix()}`;
+
       const getBossPhotoMeta = () => {
+        const suffix = getProfileScopeSuffix();
         try {
-          const custom = (localStorage.getItem(BOSS_PHOTO_KEY) || '').trim();
-          if (custom.startsWith('data:image/')) return { src: custom, label: 'Custom Photo' };
-          const enrolled = getSavedFaceRef();
-          if (enrolled.startsWith('data:image/')) return { src: enrolled, label: 'Face Scan' };
+          const scopedPhoto = (localStorage.getItem(getScopedPhotoKey()) || '').trim();
+          if (scopedPhoto.startsWith('data:image/')) return { src: scopedPhoto, label: 'Custom Photo' };
+          if (suffix === 'owner') {
+            const legacyOwner = (localStorage.getItem(BOSS_PHOTO_KEY) || '').trim();
+            if (legacyOwner.startsWith('data:image/')) return { src: legacyOwner, label: 'Custom Photo' };
+          }
+          const scopedFace = (localStorage.getItem(getScopedFaceRefKey()) || '').trim();
+          if (scopedFace.startsWith('data:image/')) return { src: scopedFace, label: 'Face Scan' };
           // Only use GitHub live avatar when the active user actually has a GitHub handle set
           const activeGh = String(window.__jarvisActiveGitHub || '').trim();
           if (activeGh) {
@@ -6773,14 +6908,17 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
             const dataUrl = snapshotCanvas.toDataURL('image/jpeg', 0.78);
             try {
+              localStorage.setItem(getScopedFaceRefKey(), dataUrl);
+              localStorage.setItem(getScopedFaceSigKey(), JSON.stringify(liveSig));
               localStorage.setItem(FACE_REF_KEY, dataUrl);
               localStorage.setItem(FACE_SIG_KEY, JSON.stringify(liveSig));
-              if (!localStorage.getItem(BOSS_PHOTO_KEY)) {
-                localStorage.setItem(BOSS_PHOTO_KEY, dataUrl);
+              if (!localStorage.getItem(getScopedPhotoKey())) {
+                localStorage.setItem(getScopedPhotoKey(), dataUrl);
               }
             } catch {}
             stopCamera();
             applyHudAvatarPhoto();
+            if (typeof window.__jarvisRefreshSetupProgress === 'function') window.__jarvisRefreshSetupProgress();
             pendingEnrolledFaceBoot = true;
             const fname = getActiveFirstName();
             unlockHud(`FACE ENROLLED \u2022 WELCOME, ${fname.toUpperCase()}`);
@@ -7009,9 +7147,10 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             img.onload = () => {
               const canvas = captureCanvasSnapshot(img, 200, false);
               const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
-              try { localStorage.setItem(BOSS_PHOTO_KEY, dataUrl); } catch {}
+              try { localStorage.setItem(getScopedPhotoKey(), dataUrl); } catch {}
               applyHudAvatarPhoto();
-              setReadout('PHOTO', 'Profile photo updated for HUD and boot sequence.', false, false);
+              if (typeof window.__jarvisRefreshSetupProgress === 'function') window.__jarvisRefreshSetupProgress();
+              setReadout('PHOTO', 'Profile photo updated for your HUD and boot sequence.', false, false);
             };
             img.src = String(reader.result || '');
           };
@@ -7107,25 +7246,26 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
         const saveGuidedName = () => {
           const rawName = String(guidedNameInput ? guidedNameInput.value : '').trim();
-          const fullName = rawName || 'Boss';
-          const firstName = fullName.split(/\s+/)[0] || 'boss';
+          const fullName = rawName || 'User';
+          const firstName = fullName.split(/\s+/)[0] || 'User';
           window.__jarvisActiveFirstName = firstName;
           try {
-            const existingRaw = localStorage.getItem('jarvis_user_profile');
-            const existing = existingRaw ? JSON.parse(existingRaw) : null;
-            const nextProfile = existing && typeof existing === 'object'
-              ? { ...existing, name: fullName }
-              : {
-                  mode: 'custom',
-                  name: fullName,
-                  location: '',
-                  role: 'Developer, Creator',
-                  github: '',
-                  instagram: '',
-                  youtube: '',
-                  portfolio: '',
-                };
+            // Always force a brand-new Guided Setup name into isolated PERSONAL DECK mode (never stuck in Creator Demo/Owner!)
+            localStorage.removeItem(ACTIVE_SESSION_KEY);
+            const nextProfile = {
+              mode: 'custom',
+              name: fullName,
+              location: '',
+              role: '',
+              github: '',
+              instagram: '',
+              youtube: '',
+              portfolio: '',
+            };
             localStorage.setItem('jarvis_user_profile', JSON.stringify(nextProfile));
+            if (typeof window.__jarvisApplyCustomProfile === 'function') {
+              window.__jarvisApplyCustomProfile(nextProfile);
+            }
           } catch {}
           const nameHeader = document.getElementById('cmd-header-name');
           if (nameHeader) nameHeader.textContent = fullName.toUpperCase();
@@ -8298,7 +8438,10 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           const rawLoc = String(p.location || '').trim();
           const locLabel = isDemo ? 'MUMBAI' : (rawLoc ? rawLoc.toUpperCase() : 'PERSONAL DECK');
           const nodeLabel = isDemo ? 'MUMBAI' : (rawLoc ? rawLoc.toUpperCase() : 'GLOBAL');
-          const tags = String(p.role || 'Developer, Creator').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 4);
+          const rawRole = String(p.role || '').trim();
+          const tags = rawRole
+            ? rawRole.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 4)
+            : (isDemo ? ['B.Sc. Data Science', 'Developer', 'Creator'] : []);
           const ghHandle = String(p.github || '').trim().replace(/^@/, '');
           const igHandle = String(p.instagram || '').trim().replace(/^@/, '');
           const ytUrl = safeUrl(p.youtube);
@@ -8343,7 +8486,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             });
           }
           if (bioEl && !isDemo) {
-            bioEl.textContent = `${fullName} \u2014 ${tags.join(' \u00b7 ')}. Personalized local Mark-IX Command Deck.`;
+            bioEl.textContent = rawRole
+              ? `${fullName} \u2014 ${tags.join(' \u00b7 ')}. Personalized local Mark-IX Command Deck.`
+              : 'Add your bio in Edit Profile';
           } else if (bioEl && isDemo) {
             bioEl.textContent = '2nd-year B.Sc. Data Science student (Mumbai University) building Jarvis AI, data workflows, and web experiences.';
           }
@@ -8569,7 +8714,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           };
 
           const hasBlankSocial = !isDemo && (!ghHandle || !igHandle || !ytUrl || !pfUrl);
-          if (shouldSpeak) {
+          if (typeof window.__jarvisRefreshSetupProgress === 'function') {
+            window.__jarvisRefreshSetupProgress(p, shouldSpeak);
+          } else if (shouldSpeak) {
             if (hasBlankSocial) {
               window.__jarvisPromptMissingSocials(firstName);
             } else {
@@ -8577,6 +8724,99 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           }
         };
+
+        window.__jarvisApplyCustomProfile = (profile) => applyActiveUserProfile(profile, false);
+
+        // 5-Step Personal Setup Progress Bar & Voice Guidance
+        const spPanel = document.getElementById('setup-progress-panel');
+        const spFill = document.getElementById('sp-fill');
+        const spPctBadge = document.getElementById('sp-pct-badge');
+        const spChips = document.getElementById('sp-chips');
+        const spDoneBtn = document.getElementById('btn-mark-setup-done');
+        let lastAnnouncedPct = null;
+        let announcedComplete = false;
+
+        const computeSetupSteps = (profile) => {
+          const p = profile || loadStoredProfile() || {};
+          const nameDone = Boolean(String(p.name || '').trim() && String(p.name || '').trim().toLowerCase() !== 'user');
+          const bioDone = Boolean(String(p.role || '').trim());
+          const photoDone = Boolean(getBossPhotoMeta().src);
+          const linksDone = Boolean(
+            String(p.github || '').trim() ||
+            String(p.instagram || '').trim() ||
+            safeUrl(p.youtube) ||
+            safeUrl(p.portfolio)
+          );
+          let guideDone = false;
+          try { guideDone = localStorage.getItem(getScopedGuideKey()) === '1'; } catch {}
+          return [
+            { id: 'name', label: 'Name & Location', done: nameDone, action: 'profile' },
+            { id: 'bio', label: 'Profile Bio / Role', done: bioDone, action: 'profile' },
+            { id: 'photo', label: 'Photo or Face Scan', done: photoDone, action: 'photo' },
+            { id: 'links', label: 'Social / Quick Launch Links', done: linksDone, action: 'profile' },
+            { id: 'guide', label: 'API / Local Setup Guide', done: guideDone, action: 'guide' },
+          ];
+        };
+
+        window.__jarvisRefreshSetupProgress = (profileOverride, allowVoice = false) => {
+          if (!spPanel || !spFill || !spPctBadge || !spChips) return;
+          const p = profileOverride || loadStoredProfile();
+          if (!p || p.mode === 'demo' || p.mode === 'owner') {
+            spPanel.hidden = true;
+            return;
+          }
+          spPanel.hidden = false;
+          const steps = computeSetupSteps(p);
+          const doneCount = steps.filter((s) => s.done).length;
+          const pct = doneCount * 20;
+          const isComplete = pct === 100;
+          const firstName = String(p.name || 'User').trim().split(/\s+/)[0] || 'User';
+
+          spFill.style.width = `${pct}%`;
+          spPanel.classList.toggle('is-complete', isComplete);
+          spPctBadge.textContent = isComplete ? '100% COMPLETE \u2022 ALL SYSTEMS READY' : `${pct}% COMPLETE`;
+          if (spDoneBtn) spDoneBtn.hidden = isComplete;
+
+          spChips.innerHTML = '';
+          steps.forEach((step) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `sp-chip${step.done ? ' is-done' : ''}`;
+            btn.textContent = `${step.done ? '\u2713' : '\u25cb'} ${step.label} (20%)`;
+            btn.addEventListener('click', () => {
+              if (step.action === 'photo') {
+                const up = document.getElementById('boss-photo-input');
+                if (up) up.click();
+              } else if (step.action === 'guide') {
+                try { localStorage.setItem(getScopedGuideKey(), '1'); } catch {}
+                const gBtn = document.getElementById('btn-install-guide');
+                if (gBtn) gBtn.click();
+                window.__jarvisRefreshSetupProgress(null, true);
+              } else {
+                openOnboarding(true, true);
+              }
+            });
+            spChips.appendChild(btn);
+          });
+
+          if (allowVoice || (isComplete && !announcedComplete)) {
+            if (isComplete && !announcedComplete) {
+              announcedComplete = true;
+              speakText(`All setup steps are complete, ${firstName}. Your services are ready to use.`, { tag: 'READY', force: true });
+            } else if (!isComplete && allowVoice && lastAnnouncedPct !== pct) {
+              lastAnnouncedPct = pct;
+              const missing = steps.filter((s) => !s.done).map((s) => s.label).join(', ');
+              speakText(`Welcome, ${firstName}. Your personal Jarvis setup is ${pct} percent complete. Please add your ${missing} so your personal AI assistant is ready.`, { tag: 'SETUP', force: true });
+            }
+          }
+        };
+
+        if (spDoneBtn) {
+          spDoneBtn.addEventListener('click', () => {
+            try { localStorage.setItem(getScopedGuideKey(), '1'); } catch {}
+            window.__jarvisRefreshSetupProgress(null, true);
+          });
+        }
 
         const openOnboarding = (showForm = false, allowClose = false) => {
           if (!onboardModal) return;
@@ -8632,12 +8872,13 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
               mode: 'custom',
               name: String(obName.value || '').trim() || 'User',
               location: String(obLocation.value || '').trim(),
-              role: String(obRole.value || '').trim() || 'Developer, Creator',
+              role: String(obRole.value || '').trim(),
               github: String(obGithub.value || '').trim().replace(/^@/, ''),
               instagram: String(obInstagram.value || '').trim().replace(/^@/, ''),
               youtube: String(obYoutube.value || '').trim(),
               portfolio: String(obPortfolio.value || '').trim(),
             };
+            try { localStorage.removeItem('jarvis_active_session'); } catch {}
             saveUserProfile(profile);
             applyActiveUserProfile(profile, true);
             closeOnboarding();
@@ -8730,6 +8971,8 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
         const openGuide = () => {
           if (!guideModal) return;
+          try { localStorage.setItem(getScopedGuideKey(), '1'); } catch {}
+          if (typeof window.__jarvisRefreshSetupProgress === 'function') window.__jarvisRefreshSetupProgress(null, false);
           if (!guideModal.open && typeof guideModal.showModal === 'function') guideModal.showModal();
           speakGuideIntro();
         };

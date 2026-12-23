@@ -4275,7 +4275,7 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping" aria-hidden="true"></span>
-              <span>LIVE</span>
+              <span id="gh-card-status-label">NOT LINKED</span>
             </span>
           </div>
 
@@ -4288,11 +4288,11 @@
           </div>
 
           <ul class="gh-repo-list" id="gh-repo-list">
-            <li class="gh-repo-item"><span class="gh-repo-name">No GitHub username linked. Click Edit Profile to add yours.</span></li>
+            <li class="gh-repo-item"><span class="gh-repo-name">No GitHub connected yet.</span></li>
           </ul>
 
           <div class="social-btn-row" id="gh-btn-row">
-            <button type="button" class="social-cta" id="btn-gh-link-prompt">Link GitHub</button>
+            <button type="button" class="social-cta" id="btn-gh-link-prompt">+ Add GitHub</button>
           </div>
         </article>
 
@@ -4306,10 +4306,10 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping radar-ping--pink" aria-hidden="true"></span>
-              <span id="ig-status-label">READY</span>
+              <span id="ig-status-label">NOT LINKED</span>
             </span>
           </div>
-          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your Instagram.</p>
+          <p class="social-copy">No Instagram connected yet.</p>
           <div class="social-tags" id="ig-tags"></div>
           <div class="social-btn-row"></div>
         </article>
@@ -4324,10 +4324,10 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping radar-ping--red" aria-hidden="true"></span>
-              <span id="yt-status-label">READY</span>
+              <span id="yt-status-label">NOT LINKED</span>
             </span>
           </div>
-          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your YouTube channel.</p>
+          <p class="social-copy">No YouTube connected yet.</p>
           <div class="social-tags" id="yt-tags"></div>
           <div class="yt-feed-slot" id="yt-feed-slot" hidden>RSS / latest video slot ready.</div>
           <div class="social-btn-row"></div>
@@ -4343,10 +4343,10 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping" aria-hidden="true"></span>
-              <span id="pf-status-label">READY</span>
+              <span id="pf-status-label">NOT LINKED</span>
             </span>
           </div>
-          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your portfolio website.</p>
+          <p class="social-copy">No Portfolio connected yet.</p>
           <div class="social-tags" id="pf-tags"></div>
           <div class="social-btn-row"></div>
         </article>
@@ -7338,10 +7338,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         const ghBtnRow = document.getElementById('gh-btn-row');
 
         // Immediately clear SYNCING spinner when no GitHub username is linked
+        const ghCardLbl = document.getElementById('gh-card-status-label');
         if (!targetUser) {
           GH_USER = '';
           window.__jarvisActiveGitHub = '';
           if (syncBtn) syncBtn.classList.remove('is-syncing');
+          if (ghCardLbl) ghCardLbl.textContent = 'NOT LINKED';
           if (pillEl && labelEl) {
             pillEl.classList.remove('is-cached');
             pillEl.classList.add('is-offline');
@@ -7356,7 +7358,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             li.className = 'gh-repo-item';
             const span = document.createElement('span');
             span.className = 'gh-repo-name';
-            span.textContent = 'No GitHub username linked. Click Edit Profile to add yours.';
+            span.textContent = 'No GitHub connected yet.';
             li.appendChild(span);
             repoListEl.appendChild(li);
           }
@@ -7365,7 +7367,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'social-cta';
-            b.textContent = 'Edit Profile to Link';
+            b.textContent = '+ Add GitHub';
             b.addEventListener('click', () => {
               const sw = document.getElementById('btn-switch-user');
               if (sw) sw.click();
@@ -7374,7 +7376,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           }
           if (syncTag) syncTag.textContent = 'SYNC: IDLE';
           if (pingTag) pingTag.textContent = 'PING: --';
-          if (updatedEl) updatedEl.textContent = 'Add your GitHub username in Edit Profile to sync live repos';
+          if (updatedEl) updatedEl.textContent = 'No GitHub linked — click Edit Profile to add yours';
           return;
         }
 
@@ -7418,11 +7420,13 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           const payload = { profile, repos, fetchedAt: Date.now() };
           try { localStorage.setItem(`${GH_CACHE_KEY}_${targetUser.toLowerCase()}`, JSON.stringify(payload)); } catch {}
           renderGitHubMatrix(profile, repos, 'live');
+          if (ghCardLbl) ghCardLbl.textContent = 'LIVE';
           const rtt = Math.max(1, Math.round(performance.now() - t0));
           if (syncTag) syncTag.textContent = 'SYNC: OK';
           if (pingTag) pingTag.textContent = `PING: ${rtt}ms`;
         } catch {
           if (timeoutId) window.clearTimeout(timeoutId);
+          if (ghCardLbl) ghCardLbl.textContent = cached ? 'CACHED' : 'OFFLINE';
           if (syncTag) syncTag.textContent = cached ? 'SYNC: CACHE' : 'SYNC: OFFLINE';
           if (pillEl && labelEl) {
             pillEl.classList.remove('is-cached', 'is-offline');
@@ -7663,7 +7667,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         // A. Sync Now button for GitHub Live Card
         const syncBtn = document.getElementById('btn-gh-sync');
         if (syncBtn) {
-          syncBtn.addEventListener('click', () => loadGitHubMatrix());
+          syncBtn.addEventListener('click', () => {
+            if (!GH_USER && typeof window.__jarvisPromptMissingSocials === 'function') {
+              window.__jarvisPromptMissingSocials();
+            }
+            loadGitHubMatrix();
+          });
         }
 
         // B. Lightweight Matrix Hex/Binary Rain behind #social-matrix
@@ -8285,9 +8294,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           } else {
             if (igStatusLbl) igStatusLbl.textContent = 'NOT LINKED';
-            if (igCopy) igCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your Instagram.';
+            if (igCopy) igCopy.textContent = 'No Instagram connected yet.';
             makeTagChips(igTags, []);
-            makeEditBtn(igBtns, 'Edit Profile to Link');
+            makeEditBtn(igBtns, '+ Add Instagram');
           }
 
           if (scYt) scYt.hidden = false;
@@ -8350,9 +8359,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           } else {
             if (ytStatusLbl) ytStatusLbl.textContent = 'NOT LINKED';
-            if (ytCopy) ytCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your YouTube channel.';
+            if (ytCopy) ytCopy.textContent = 'No YouTube connected yet.';
             makeTagChips(ytTags, []);
-            makeEditBtn(ytBtns, 'Edit Profile to Link');
+            makeEditBtn(ytBtns, '+ Add YouTube');
           }
 
           if (scPf) scPf.hidden = false;
@@ -8386,13 +8395,24 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           } else {
             if (pfStatusLbl) pfStatusLbl.textContent = 'NOT LINKED';
-            if (pfCopy) pfCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your portfolio website.';
+            if (pfCopy) pfCopy.textContent = 'No Portfolio connected yet.';
             makeTagChips(pfTags, []);
-            makeEditBtn(pfBtns, 'Edit Profile to Link');
+            makeEditBtn(pfBtns, '+ Add Portfolio');
           }
 
+          window.__jarvisPromptMissingSocials = (nameOverride) => {
+            const fn = String(nameOverride || firstName || 'boss').trim() || 'boss';
+            const msg = `Your personal deck is ready, ${fn}. You have not linked your social accounts yet. Click Edit Profile anytime to add your GitHub, Instagram, YouTube, or Portfolio \u2014 until then, your matrix will stay empty.`;
+            speakText(msg, { tag: 'SYS', force: true });
+          };
+
+          const hasBlankSocial = !isDemo && (!ghHandle || !igHandle || !ytUrl || !pfUrl);
           if (shouldSpeak) {
-            speakText(`Welcome, ${firstName}. All systems are online.`, { tag: 'SYS', force: true });
+            if (hasBlankSocial) {
+              window.__jarvisPromptMissingSocials(firstName);
+            } else {
+              speakText(`Welcome, ${firstName}. All systems are online.`, { tag: 'SYS', force: true });
+            }
           }
         };
 

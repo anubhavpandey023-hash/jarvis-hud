@@ -1719,7 +1719,189 @@
     }
     .bio-reset-link:hover { color: var(--red-bright); }
 
-    /* ---------- Technical Opening / Boot Sequence (#jarvis-boot-seq) ---------- */
+    .bio-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 16px;
+      width: 100%;
+    }
+
+    /* ---------- Circular Face Recognition HUD Camera Scanner ---------- */
+    .face-scanner-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: grid;
+      place-items: center;
+      margin: 2px auto 0;
+    }
+    .face-viewport {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 42%, rgba(0, 180, 255, 0.16), rgba(3, 8, 18, 0.96) 72%);
+      border: 1.5px solid rgba(0, 212, 255, 0.55);
+      box-shadow: 0 0 26px rgba(0, 180, 255, 0.28), inset 0 0 24px rgba(0, 180, 255, 0.22);
+    }
+    .face-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .face-scanner-wrap.is-cam-on .face-video { opacity: 1; }
+    .face-scanner-wrap.is-cam-on .face-placeholder { opacity: 0; }
+    .face-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #67d8ff;
+      filter: drop-shadow(0 0 12px rgba(0, 180, 255, 0.78));
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+    .face-reticle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 212, 255, 0.62);
+      border-top-color: #00f0ff;
+      border-bottom-color: rgba(255, 42, 75, 0.48);
+      animation: spin 14s linear infinite;
+      pointer-events: none;
+    }
+    .face-scanner-wrap.is-scanning .face-reticle {
+      border-color: #00f0ff;
+      animation-duration: 2.2s;
+    }
+    .bio-card.is-denied .face-reticle {
+      border-color: var(--red-bright);
+      animation-duration: 3s;
+    }
+    .bio-card.is-denied .face-viewport {
+      border-color: var(--red);
+      box-shadow: 0 0 28px rgba(255, 42, 75, 0.55), inset 0 0 22px rgba(255, 42, 75, 0.28);
+    }
+    .bio-card.is-success .face-reticle { border-color: var(--ok); }
+    .bio-card.is-success .face-viewport {
+      border-color: var(--ok);
+      box-shadow: 0 0 32px rgba(46, 242, 165, 0.65), inset 0 0 22px rgba(46, 242, 165, 0.28);
+    }
+    .face-brackets {
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+    }
+    .face-brackets span {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #00e5ff;
+      border-style: solid;
+      filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.85));
+    }
+    .face-brackets .fb-tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 5px; }
+    .face-brackets .fb-tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 5px; }
+    .face-brackets .fb-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 5px; }
+    .face-brackets .fb-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
+    .face-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      top: -10%;
+      background: linear-gradient(90deg, transparent 0%, #00f0ff 50%, transparent 100%);
+      box-shadow: 0 0 14px 4px rgba(0, 240, 255, 0.72);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .face-scanner-wrap.is-scanning .face-scanline {
+      opacity: 1;
+      animation: faceLaserSweep 1.05s ease-in-out infinite alternate;
+    }
+    @keyframes faceLaserSweep {
+      0% { top: 6%; }
+      100% { top: 92%; }
+    }
+
+    /* ---------- Email OTP Reset Panel ---------- */
+    .otp-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 180, 255, 0.34);
+      background: rgba(4, 9, 19, 0.88);
+      text-align: left;
+    }
+    .otp-panel[hidden] { display: none; }
+    .otp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+    .otp-timer {
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+    }
+    .otp-timer.is-expiring { color: var(--red-bright); }
+    .otp-note {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      line-height: 1.45;
+      color: rgba(178, 206, 232, 0.68);
+    }
+    .otp-step { display: flex; flex-direction: column; gap: 7px; }
+    .otp-step[hidden] { display: none; }
+    .otp-cfg-toggle {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      color: rgba(124, 232, 255, 0.72);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .otp-cfg-box { display: flex; flex-direction: column; gap: 6px; }
+    .otp-cfg-box[hidden] { display: none; }
+
+    /* ---------- HUD Change Photo Button ---------- */
+    .avatar-change-btn {
+      background: rgba(0, 180, 255, 0.08);
+      border: 1px solid rgba(0, 180, 255, 0.34);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .avatar-change-btn:hover { background: rgba(0, 180, 255, 0.22); border-color: var(--blue); }
+
+    /* ---------- Technical "Lights-On" Power-Up Boot Sequence (#jarvis-boot-seq) ---------- */
     .jbs-overlay {
       position: fixed;
       inset: 0;
@@ -1728,36 +1910,90 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 26px;
+      gap: 20px;
       padding: 24px;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(0, 180, 255, 0.14), rgba(4, 7, 14, 0.96) 56%, #03050a 100%);
+      background: #010205;
       color: #c8f3ff;
       font-family: var(--font-mono);
       overflow: hidden;
       opacity: 0;
       pointer-events: none;
       transform: scale(1);
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), background 0.8s ease;
     }
     .jbs-overlay.is-active {
       opacity: 1;
       pointer-events: auto;
     }
+    .jbs-overlay.is-lit {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 180, 255, 0.2), rgba(4, 9, 19, 0.96) 54%, #020408 100%);
+    }
     .jbs-overlay.is-exiting {
       opacity: 0;
-      transform: scale(1.08);
+      transform: scale(1.07);
       pointer-events: none;
     }
     .jbs-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(0, 195, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 195, 255, 0.06) 1px, transparent 1px);
+        linear-gradient(rgba(0, 195, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 195, 255, 0.08) 1px, transparent 1px);
       background-size: 44px 44px;
       mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 78%);
+      opacity: 0;
       pointer-events: none;
+    }
+    .jbs-overlay.is-active .jbs-grid {
+      animation: jbsFlickerOn 0.9s steps(2, end) 0.28s forwards;
+    }
+    @keyframes jbsFlickerOn {
+      0% { opacity: 0; }
+      18% { opacity: 0.7; }
+      30% { opacity: 0.12; }
+      48% { opacity: 0.9; }
+      62% { opacity: 0.35; }
+      80% { opacity: 1; }
+      100% { opacity: 0.92; }
+    }
+    .jbs-beam {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 3px;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, transparent 0%, #00d4ff 22%, #e6fbff 50%, #00d4ff 78%, transparent 100%);
+      box-shadow: 0 0 28px 8px rgba(0, 212, 255, 0.85), 0 0 70px 18px rgba(0, 140, 255, 0.52);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .jbs-overlay.is-active .jbs-beam {
+      animation: jbsBeamIgnite 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+    }
+    @keyframes jbsBeamIgnite {
+      0% { width: 0; height: 2px; opacity: 0; }
+      20% { width: 100vw; height: 4px; opacity: 1; }
+      55% { width: 105vw; height: 2px; opacity: 0.85; }
+      100% { width: 110vw; height: 1px; opacity: 0; }
+    }
+    .jbs-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: #00e5ff;
+      border-style: solid;
+      filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.9));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .jbs-corner--tl { top: 20px; left: 20px; border-width: 2.5px 0 0 2.5px; }
+    .jbs-corner--tr { top: 20px; right: 20px; border-width: 2.5px 2.5px 0 0; }
+    .jbs-corner--bl { bottom: 20px; left: 20px; border-width: 0 0 2.5px 2.5px; }
+    .jbs-corner--br { bottom: 20px; right: 20px; border-width: 0 2.5px 2.5px 0; }
+    .jbs-overlay.is-active .jbs-corner {
+      animation: jbsFlickerOn 0.72s steps(2, end) 0.22s forwards;
     }
     .jbs-scanline {
       position: absolute;
@@ -1771,7 +2007,7 @@
       pointer-events: none;
     }
     .jbs-overlay.is-active .jbs-scanline {
-      animation: jbsScanSweep 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.06s 2 forwards;
+      animation: jbsScanSweep 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.28s 2 forwards;
     }
     @keyframes jbsScanSweep {
       0% { top: -4%; opacity: 0; }
@@ -1781,8 +2017,8 @@
     }
     .jbs-reactor-stage {
       position: relative;
-      width: min(260px, 64vw);
-      height: min(260px, 64vw);
+      width: min(230px, 58vw);
+      height: min(230px, 58vw);
       display: grid;
       place-items: center;
     }
@@ -1794,12 +2030,12 @@
       transform: scale(0.18);
       opacity: 0;
     }
-    .jbs-ring--1 { width: 46%; height: 46%; }
-    .jbs-ring--2 { width: 72%; height: 72%; border-style: dashed; border-color: rgba(56, 189, 248, 0.72); }
-    .jbs-ring--3 { width: 98%; height: 98%; border-color: rgba(0, 212, 255, 0.38); }
-    .jbs-overlay.is-active .jbs-ring--1 { animation: jbsRingExpand 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.02s forwards; }
-    .jbs-overlay.is-active .jbs-ring--2 { animation: jbsRingExpand 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; }
-    .jbs-overlay.is-active .jbs-ring--3 { animation: jbsRingExpand 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards; }
+    .jbs-ring--1 { width: 64%; height: 64%; }
+    .jbs-ring--2 { width: 82%; height: 82%; border-style: dashed; border-color: rgba(56, 189, 248, 0.72); }
+    .jbs-ring--3 { width: 100%; height: 100%; border-color: rgba(0, 212, 255, 0.42); }
+    .jbs-overlay.is-active .jbs-ring--1 { animation: jbsRingExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards; }
+    .jbs-overlay.is-active .jbs-ring--2 { animation: jbsRingExpand 0.74s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards; }
+    .jbs-overlay.is-active .jbs-ring--3 { animation: jbsRingExpand 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards; }
     @keyframes jbsRingExpand {
       0% { transform: scale(0.14); opacity: 0; }
       55% { opacity: 1; }
@@ -1813,20 +2049,18 @@
       transform: scale(0.75) rotate(0deg);
     }
     .jbs-overlay.is-active .jbs-reticle {
-      animation: jbsReticleIn 0.55s ease-out 0.12s forwards, jbsSpin 7s linear 0.12s infinite;
+      animation: jbsReticleIn 0.55s ease-out 0.28s forwards, jbsSpin 7s linear 0.28s infinite;
     }
     .jbs-reticle-rev {
       position: absolute;
-      width: 82%;
-      height: 82%;
+      width: 86%;
+      height: 86%;
       opacity: 0;
     }
     .jbs-overlay.is-active .jbs-reticle-rev {
-      animation: jbsReticleIn 0.55s ease-out 0.2s forwards, jbsSpinRev 4.5s linear 0.2s infinite;
+      animation: jbsReticleIn 0.55s ease-out 0.32s forwards, jbsSpinRev 4.5s linear 0.32s infinite;
     }
-    @keyframes jbsReticleIn {
-      to { opacity: 0.95; }
-    }
+    @keyframes jbsReticleIn { to { opacity: 0.95; } }
     @keyframes jbsSpin {
       from { transform: scale(1) rotate(0deg); }
       to { transform: scale(1) rotate(360deg); }
@@ -1835,69 +2069,75 @@
       from { transform: rotate(360deg); }
       to { transform: rotate(0deg); }
     }
-    .jbs-core-dot {
+    .jbs-photo-wrap {
       position: relative;
-      width: 34px;
-      height: 34px;
+      z-index: 3;
+      width: 124px;
+      height: 124px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #7ce8ff 36%, #00b4ff 68%, rgba(0, 180, 255, 0) 100%);
-      box-shadow: 0 0 28px 10px rgba(0, 212, 255, 0.72), 0 0 60px 22px rgba(0, 140, 255, 0.35);
-      transform: scale(0.2);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border: 2.5px solid #7ce8ff;
+      background: radial-gradient(circle at 50% 40%, rgba(0, 180, 255, 0.38), rgba(4, 12, 26, 0.96) 75%);
+      box-shadow: 0 0 32px rgba(0, 212, 255, 0.78), 0 0 64px rgba(0, 140, 255, 0.35), inset 0 0 22px rgba(0, 212, 255, 0.35);
+      transform: scale(0.35);
       opacity: 0;
     }
-    .jbs-overlay.is-active .jbs-core-dot {
-      animation: jbsCorePulse 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s forwards, jbsCoreGlow 1.1s ease-in-out 0.68s infinite alternate;
+    .jbs-overlay.is-active .jbs-photo-wrap {
+      animation: jbsPhotoReveal 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.42s forwards;
     }
-    @keyframes jbsCorePulse {
+    @keyframes jbsPhotoReveal {
       to { transform: scale(1); opacity: 1; }
     }
-    @keyframes jbsCoreGlow {
-      from { transform: scale(0.94); filter: brightness(1); }
-      to { transform: scale(1.14); filter: brightness(1.3); }
+    .jbs-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .jbs-photo-fallback {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #e8fbff;
+      text-shadow: 0 0 18px rgba(0, 212, 255, 0.9);
     }
     .jbs-tag {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: #63dcff;
-      text-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+      color: #7ce8ff;
+      text-shadow: 0 0 14px rgba(0, 212, 255, 0.78);
       opacity: 0;
       transform: translateY(6px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.35s ease 0.45s, transform 0.35s ease 0.45s;
     }
-    .jbs-overlay.is-active .jbs-tag {
-      opacity: 0.95;
-      transform: translateY(0);
-    }
+    .jbs-overlay.is-active .jbs-tag { opacity: 0.98; transform: translateY(0); }
     .jbs-terminal {
-      width: min(500px, 92vw);
-      min-height: 118px;
-      padding: 14px 18px;
-      border: 1px solid rgba(0, 212, 255, 0.36);
+      width: min(460px, 92vw);
+      min-height: 92px;
+      padding: 13px 18px;
+      border: 1px solid rgba(0, 212, 255, 0.38);
       border-radius: 10px;
-      background: rgba(5, 14, 26, 0.76);
-      box-shadow: 0 0 28px rgba(0, 180, 255, 0.14), inset 0 0 22px rgba(0, 180, 255, 0.06);
-      font-size: clamp(0.68rem, 2.2vw, 0.8rem);
-      line-height: 1.75;
-      letter-spacing: 0.05em;
+      background: rgba(5, 14, 26, 0.8);
+      box-shadow: 0 0 28px rgba(0, 180, 255, 0.16), inset 0 0 22px rgba(0, 180, 255, 0.06);
+      font-size: clamp(0.7rem, 2.2vw, 0.82rem);
+      line-height: 1.78;
+      letter-spacing: 0.06em;
       color: #9beeff;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
-    .jbs-terminal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .jbs-line {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+    .jbs-terminal.is-visible { opacity: 1; transform: translateY(0); }
+    .jbs-line { white-space: pre-wrap; word-break: break-word; }
     .jbs-line.is-ok { color: #5ef2c2; }
     .jbs-line.is-final {
       color: #ffffff;
       font-weight: 700;
-      text-shadow: 0 0 12px rgba(0, 212, 255, 0.85);
+      text-shadow: 0 0 14px rgba(0, 212, 255, 0.9);
     }
     .jbs-flash {
       position: fixed;
@@ -1917,9 +2157,14 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .jbs-overlay.is-active .jbs-scanline,
+      .jbs-overlay.is-active .jbs-beam,
+      .jbs-overlay.is-active .jbs-grid,
+      .jbs-overlay.is-active .jbs-corner,
       .jbs-overlay.is-active .jbs-reticle,
       .jbs-overlay.is-active .jbs-reticle-rev,
-      .jbs-overlay.is-active .jbs-core-dot {
+      .jbs-overlay.is-active .jbs-photo-wrap,
+      .face-reticle,
+      .face-scanner-wrap.is-scanning .face-scanline {
         animation: none !important;
         opacity: 1;
         transform: none;
@@ -1933,28 +2178,36 @@
   </style>
 </head>
 <body class="is-bio-locked">
-  <!-- Full-Screen Jarvis WebAuthn Biometric Lock Screen Overlay -->
+  <!-- Full-Screen Jarvis Face Recognition Lock Screen Overlay -->
   <div class="bio-lock" id="bio-lock" role="dialog" aria-modal="true" aria-labelledby="bio-title">
     <div class="bio-card" id="bio-card">
-      <div class="bio-emblem" aria-hidden="true">
-        <div class="bio-emblem-glow"></div>
-        <div class="bio-emblem-ring"></div>
-        <svg class="bio-fp-icon" viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-          <path d="M2 12a10 10 0 0 1 18-6" />
-          <path d="M2 16h.01" />
-          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
-          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
-          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
-          <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-        </svg>
+      <div class="face-scanner-wrap" id="face-scanner-wrap" aria-hidden="true">
+        <div class="face-viewport">
+          <video class="face-video" id="face-video" autoplay playsinline muted></video>
+          <div class="face-placeholder" id="face-placeholder">
+            <svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 3H5a2 2 0 0 0-2 2v2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="10" r="3" />
+              <path d="M7.5 17.5a5.5 5.5 0 0 1 9 0" />
+            </svg>
+          </div>
+          <div class="face-scanline"></div>
+        </div>
+        <div class="face-reticle"></div>
+        <div class="face-brackets">
+          <span class="fb-tl"></span><span class="fb-tr"></span>
+          <span class="fb-bl"></span><span class="fb-br"></span>
+        </div>
       </div>
+
       <h2 class="bio-title" id="bio-title">J.A.R.V.I.S. SECURITY</h2>
-      <p class="bio-status" id="bio-status">Biometric verification required</p>
+      <p class="bio-status" id="bio-status">Face recognition ready</p>
       <div class="bio-timer" id="bio-timer" hidden>05:00</div>
-      <button type="button" class="bio-btn-action" id="bio-action-btn">AUTHENTICATE</button>
+
+      <button type="button" class="bio-btn-action" id="bio-action-btn">ENROLL FACE</button>
       <button type="button" class="bio-pass-toggle" id="bio-passcode-toggle">USE PASSCODE</button>
       <form class="bio-pass-form" id="bio-passcode-form" hidden>
         <input
@@ -1967,21 +2220,67 @@
         />
         <button type="submit" class="bio-pass-submit" id="bio-passcode-submit">Unlock</button>
       </form>
+
+      <!-- Forgot Password / Email OTP Reset Panel -->
+      <div class="otp-panel" id="otp-panel" hidden>
+        <div class="otp-head">
+          <span>Email OTP Reset</span>
+          <span class="otp-timer" id="otp-timer" hidden>05:00</span>
+        </div>
+        <div class="otp-step" id="otp-step-email">
+          <p class="otp-note">Enter your registered email to receive a 6-digit access code (via EmailJS).</p>
+          <div class="bio-pass-form">
+            <input type="email" class="bio-pass-input" id="otp-email-input" placeholder="you@example.com" autocomplete="email" aria-label="Registered email" />
+            <button type="button" class="bio-pass-submit" id="otp-send-btn">Send</button>
+          </div>
+          <button type="button" class="otp-cfg-toggle" id="otp-cfg-toggle">Configure EmailJS IDs (optional local override)</button>
+          <div class="otp-cfg-box" id="otp-cfg-box" hidden>
+            <input type="text" class="bio-pass-input" id="otp-cfg-service" placeholder="EMAILJS_SERVICE_ID" autocomplete="off" />
+            <input type="text" class="bio-pass-input" id="otp-cfg-template" placeholder="EMAILJS_TEMPLATE_ID" autocomplete="off" />
+            <input type="text" class="bio-pass-input" id="otp-cfg-public" placeholder="EMAILJS_PUBLIC_KEY" autocomplete="off" />
+            <button type="button" class="bio-pass-submit" id="otp-cfg-save">Save EmailJS Config</button>
+          </div>
+        </div>
+        <div class="otp-step" id="otp-step-code" hidden>
+          <p class="otp-note">Enter the 6-digit access code sent to your email.</p>
+          <div class="bio-pass-form">
+            <input type="text" inputmode="numeric" maxlength="6" class="bio-pass-input" id="otp-code-input" placeholder="6-digit code" autocomplete="one-time-code" aria-label="6-digit OTP code" />
+            <button type="button" class="bio-pass-submit" id="otp-verify-btn">Verify</button>
+          </div>
+        </div>
+        <div class="otp-step" id="otp-step-newpass" hidden>
+          <p class="otp-note">Verified! Set a new fallback passcode (stored as SHA-256 hash only).</p>
+          <div class="bio-pass-form">
+            <input type="password" class="bio-pass-input" id="otp-newpass-input" placeholder="New passcode (min 4 chars)" autocomplete="new-password" aria-label="New passcode" />
+            <button type="button" class="bio-pass-submit" id="otp-savepass-btn">Save</button>
+          </div>
+        </div>
+        <p class="otp-note" id="otp-feedback"></p>
+      </div>
+
       <button type="button" class="settings-btn" id="bio-fallback-btn" hidden>Continue in Local Preview</button>
-      <p class="bio-subnote" id="bio-subnote">MacBook Touch ID (with built-in macOS password fallback) &middot; SHA-256 passcode backup.</p>
-      <button type="button" class="bio-reset-link" id="bio-reset-btn">RESET BIOMETRIC / RE-REGISTER</button>
+      <p class="bio-subnote" id="bio-subnote">MacBook camera face scan &middot; SHA-256 passcode backup.</p>
+      <div class="bio-links-row">
+        <button type="button" class="bio-reset-link" id="bio-forgot-btn">FORGOT PASSWORD?</button>
+        <button type="button" class="bio-reset-link" id="bio-reset-btn">RESET FACE / RE-ENROLL</button>
+      </div>
     </div>
   </div>
 
-  <!-- Full-Screen Technical Opening / Boot Sequence (Runs Right After Unlock) -->
+  <!-- Full-Screen Technical "Lights-On" Opening / Boot Sequence (Runs Right After Unlock) -->
   <div class="jbs-overlay" id="jarvis-boot-seq" aria-live="polite" hidden>
     <div class="jbs-grid" aria-hidden="true"></div>
+    <div class="jbs-beam" aria-hidden="true"></div>
     <div class="jbs-scanline" aria-hidden="true"></div>
-    <div class="jbs-reactor-stage" aria-hidden="true">
-      <div class="jbs-ring jbs-ring--1"></div>
-      <div class="jbs-ring jbs-ring--2"></div>
-      <div class="jbs-ring jbs-ring--3"></div>
-      <svg class="jbs-reticle" viewBox="0 0 220 220">
+    <span class="jbs-corner jbs-corner--tl" aria-hidden="true"></span>
+    <span class="jbs-corner jbs-corner--tr" aria-hidden="true"></span>
+    <span class="jbs-corner jbs-corner--bl" aria-hidden="true"></span>
+    <span class="jbs-corner jbs-corner--br" aria-hidden="true"></span>
+    <div class="jbs-reactor-stage">
+      <div class="jbs-ring jbs-ring--1" aria-hidden="true"></div>
+      <div class="jbs-ring jbs-ring--2" aria-hidden="true"></div>
+      <div class="jbs-ring jbs-ring--3" aria-hidden="true"></div>
+      <svg class="jbs-reticle" viewBox="0 0 220 220" aria-hidden="true">
         <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(0,212,255,0.28)" stroke-width="1.2" />
         <circle cx="110" cy="110" r="102" fill="none" stroke="#00d4ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="62 98" />
         <circle cx="110" cy="110" r="102" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-dasharray="18 142" stroke-dashoffset="-40" />
@@ -1990,13 +2289,16 @@
         <line x1="2" y1="110" x2="20" y2="110" stroke="#7ce8ff" stroke-width="1.6" />
         <line x1="200" y1="110" x2="218" y2="110" stroke="#7ce8ff" stroke-width="1.6" />
       </svg>
-      <svg class="jbs-reticle-rev" viewBox="0 0 180 180">
+      <svg class="jbs-reticle-rev" viewBox="0 0 180 180" aria-hidden="true">
         <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(0,212,255,0.52)" stroke-width="1.5" stroke-dasharray="6 10" />
         <circle cx="90" cy="90" r="60" fill="none" stroke="rgba(124,232,255,0.68)" stroke-width="1.2" stroke-dasharray="26 22" />
       </svg>
-      <div class="jbs-core-dot"></div>
+      <div class="jbs-photo-wrap" id="jbs-photo-wrap">
+        <img class="jbs-photo-img" id="jbs-photo-img" alt="Boss Profile" hidden />
+        <span class="jbs-photo-fallback" id="jbs-photo-fallback">AP</span>
+      </div>
     </div>
-    <div class="jbs-tag">J.A.R.V.I.S. // TACTICAL BOOT SEQUENCE</div>
+    <div class="jbs-tag">WELCOME, BOSS</div>
     <div class="jbs-terminal" id="jbs-terminal"></div>
   </div>
   <div class="jbs-flash" id="jbs-flash" aria-hidden="true"></div>
@@ -2061,11 +2363,15 @@
               src="profile.png"
               alt="Anubhav Pandey"
               class="avatar-img"
+              id="hud-avatar-img"
               width="90"
               height="90"
-              onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:'AP'}))"
+              onerror="this.dataset.missing='1';this.hidden=true;const fb=document.getElementById('hud-avatar-fallback');if(fb)fb.hidden=false;"
             />
+            <div class="avatar-fallback" id="hud-avatar-fallback" hidden>AP</div>
           </div>
+          <input type="file" id="boss-photo-input" accept="image/*" hidden />
+          <button type="button" class="avatar-change-btn" id="btn-change-photo">Change Photo</button>
           <h1 class="profile-name">ANUBHAV PANDEY</h1>
           <p class="profile-role">B.Sc. Data Science (2nd Yr) &middot; Mumbai University<br />Sheth M.K. Degree College</p>
           <div class="badge-row">
@@ -3709,13 +4015,27 @@
         }
       };
 
-      /* ---------- 11. WebAuthn MacBook Touch ID Only + SHA-256 Fallback Passcode ---------- */
+      /* ---------- 11. Face Recognition HUD Scanner + Lights-On Boot + Email OTP Reset ---------- */
+      const FACE_REF_KEY = 'jarvis_face_ref';
+      const FACE_SIG_KEY = 'jarvis_face_sig';
+      const BOSS_PHOTO_KEY = 'jarvis_boss_photo';
       const WEBAUTHN_ID_KEY = 'jarvis_webauthn_id';
       const WEBAUTHN_LOCK_KEY = 'jarvis_webauthn_lock_until';
       const FALLBACK_HASH_KEY = 'jarvis_fallback_hash';
       const FALLBACK_ATTEMPTS_KEY = 'jarvis_passcode_attempts';
-      const MAX_PASSCODE_ATTEMPTS = 3;
+      const RECOVERY_EMAIL_KEY = 'jarvis_recovery_email';
+      const EMAILJS_SERVICE_LS = 'jarvis_emailjs_service';
+      const EMAILJS_TEMPLATE_LS = 'jarvis_emailjs_template';
+      const EMAILJS_PUBLIC_LS = 'jarvis_emailjs_public';
+
+      // Clear public EmailJS config placeholders (NO secret keys hardcoded in public repo)
+      const EMAILJS_SERVICE_ID = '';
+      const EMAILJS_TEMPLATE_ID = '';
+      const EMAILJS_PUBLIC_KEY = '';
+
+      const MAX_AUTH_ATTEMPTS = 3;
       const LOCKOUT_MS = 5 * 60 * 1000;
+      const OTP_TTL_MS = 5 * 60 * 1000;
 
       const bioLockEl = document.getElementById('bio-lock');
       const bioCardEl = document.getElementById('bio-card');
@@ -3729,24 +4049,42 @@
       const bioFallbackBtn = document.getElementById('bio-fallback-btn');
       const bioSubnoteEl = document.getElementById('bio-subnote');
       const bioResetBtn = document.getElementById('bio-reset-btn');
+      const bioForgotBtn = document.getElementById('bio-forgot-btn');
+
+      const faceWrapEl = document.getElementById('face-scanner-wrap');
+      const faceVideoEl = document.getElementById('face-video');
+
+      const otpPanelEl = document.getElementById('otp-panel');
+      const otpTimerEl = document.getElementById('otp-timer');
+      const otpStepEmail = document.getElementById('otp-step-email');
+      const otpStepCode = document.getElementById('otp-step-code');
+      const otpStepNewPass = document.getElementById('otp-step-newpass');
+      const otpEmailInput = document.getElementById('otp-email-input');
+      const otpSendBtn = document.getElementById('otp-send-btn');
+      const otpCodeInput = document.getElementById('otp-code-input');
+      const otpVerifyBtn = document.getElementById('otp-verify-btn');
+      const otpNewPassInput = document.getElementById('otp-newpass-input');
+      const otpSavePassBtn = document.getElementById('otp-savepass-btn');
+      const otpFeedbackEl = document.getElementById('otp-feedback');
+      const otpCfgToggle = document.getElementById('otp-cfg-toggle');
+      const otpCfgBox = document.getElementById('otp-cfg-box');
+      const otpCfgService = document.getElementById('otp-cfg-service');
+      const otpCfgTemplate = document.getElementById('otp-cfg-template');
+      const otpCfgPublic = document.getElementById('otp-cfg-public');
+      const otpCfgSave = document.getElementById('otp-cfg-save');
+
+      const hudAvatarImg = document.getElementById('hud-avatar-img');
+      const hudAvatarFallback = document.getElementById('hud-avatar-fallback');
+      const bossPhotoInput = document.getElementById('boss-photo-input');
+      const changePhotoBtn = document.getElementById('btn-change-photo');
+
       let lockoutInterval = null;
-
-      const bytesToBase64Url = (buffer) => {
-        const bytes = new Uint8Array(buffer);
-        let binary = '';
-        for (let i = 0; i < bytes.byteLength; i += 1) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-      };
-
-      const base64UrlToBytes = (b64url) => {
-        const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
-        const binary = atob(padded);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        return bytes;
-      };
+      let otpInterval = null;
+      let activeCameraStream = null;
+      let isScanningFace = false;
+      let activeOtpHash = '';
+      let activeOtpExpiry = 0;
+      let activeOtpVerified = false;
 
       const sha256Hex = async (plainText) => {
         const normalized = String(plainText ?? '').trim();
@@ -3765,14 +4103,48 @@
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       };
 
-      const isWebAuthnSupported = () => (
-        Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)
+      const hasCameraAPI = () => Boolean(
+        window.isSecureContext && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'
       );
 
       const hasSubtleCrypto = () => Boolean(window.isSecureContext && window.crypto && crypto.subtle);
 
-      const getSavedCredentialId = () => {
-        try { return (localStorage.getItem(WEBAUTHN_ID_KEY) || '').trim(); } catch { return ''; }
+      const getSavedFaceRef = () => {
+        try { return (localStorage.getItem(FACE_REF_KEY) || '').trim(); } catch { return ''; }
+      };
+
+      const getSavedFaceSig = () => {
+        try {
+          const raw = localStorage.getItem(FACE_SIG_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.vec) && parsed.vec.length === 256 && Number.isFinite(parsed.mean)) {
+            return parsed;
+          }
+          return null;
+        } catch {
+          return null;
+        }
+      };
+
+      const getBossPhotoSrc = () => {
+        try {
+          const custom = (localStorage.getItem(BOSS_PHOTO_KEY) || '').trim();
+          if (custom.startsWith('data:image/')) return custom;
+          const enrolled = getSavedFaceRef();
+          if (enrolled.startsWith('data:image/')) return enrolled;
+        } catch {}
+        return '';
+      };
+
+      const applyHudAvatarPhoto = () => {
+        if (!hudAvatarImg) return;
+        const stored = getBossPhotoSrc();
+        if (stored) {
+          hudAvatarImg.src = stored;
+          hudAvatarImg.hidden = false;
+          if (hudAvatarFallback) hudAvatarFallback.hidden = true;
+        }
       };
 
       const getSavedFallbackHash = () => {
@@ -3814,19 +4186,142 @@
         } catch {}
       };
 
+      const getEmailJSConfig = () => {
+        let s = EMAILJS_SERVICE_ID;
+        let t = EMAILJS_TEMPLATE_ID;
+        let k = EMAILJS_PUBLIC_KEY;
+        try {
+          if (!s) s = (localStorage.getItem(EMAILJS_SERVICE_LS) || '').trim();
+          if (!t) t = (localStorage.getItem(EMAILJS_TEMPLATE_LS) || '').trim();
+          if (!k) k = (localStorage.getItem(EMAILJS_PUBLIC_LS) || '').trim();
+        } catch {}
+        return { serviceId: s, templateId: t, publicKey: k };
+      };
+
       const setControlsDisabled = (disabled) => {
         bioActionBtn.disabled = disabled;
         bioPassToggle.disabled = disabled;
         bioPassInput.disabled = disabled;
         bioPassSubmit.disabled = disabled;
+        bioForgotBtn.disabled = disabled;
+      };
+
+      const stopCamera = () => {
+        if (activeCameraStream) {
+          try {
+            activeCameraStream.getTracks().forEach((track) => track.stop());
+          } catch {}
+          activeCameraStream = null;
+        }
+        if (faceVideoEl) {
+          try { faceVideoEl.srcObject = null; } catch {}
+        }
+        if (faceWrapEl) {
+          faceWrapEl.classList.remove('is-cam-on', 'is-scanning');
+        }
+      };
+
+      const startCamera = async () => {
+        stopCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } },
+          audio: false,
+        });
+        activeCameraStream = stream;
+        faceVideoEl.srcObject = stream;
+        await faceVideoEl.play();
+        faceWrapEl.classList.add('is-cam-on');
+      };
+
+      const captureCanvasSnapshot = (sourceEl, outSize = 160, mirror = true) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = outSize;
+        canvas.height = outSize;
+        const ctx = canvas.getContext('2d');
+        const sw = sourceEl.videoWidth || sourceEl.naturalWidth || outSize;
+        const sh = sourceEl.videoHeight || sourceEl.naturalHeight || outSize;
+        const side = Math.min(sw, sh);
+        const sx = (sw - side) / 2;
+        const sy = (sh - side) / 2;
+        if (mirror) {
+          ctx.translate(outSize, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(sourceEl, sx, sy, side, side, 0, 0, outSize, outSize);
+        return canvas;
+      };
+
+      const computeFaceSignature = (canvas) => {
+        const sigCanvas = document.createElement('canvas');
+        sigCanvas.width = 16;
+        sigCanvas.height = 16;
+        const ctx = sigCanvas.getContext('2d');
+        ctx.drawImage(canvas, 0, 0, 16, 16);
+        const { data } = ctx.getImageData(0, 0, 16, 16);
+        const lum = [];
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const y = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          lum.push(y);
+          sum += y;
+        }
+        const mean = sum / lum.length;
+        let sq = 0;
+        const centered = lum.map((v) => {
+          const d = v - mean;
+          sq += d * d;
+          return d;
+        });
+        const norm = Math.sqrt(sq) || 1;
+        const vec = centered.map((d) => Number((d / norm).toFixed(4)));
+        return { vec, mean: Number(mean.toFixed(2)), contrast: Number(Math.sqrt(sq / lum.length).toFixed(2)) };
+      };
+
+      const compareFaceSignatures = (liveSig, refSig) => {
+        if (!liveSig || !refSig) return { match: false, score: 0, reason: 'Missing signature data' };
+        if (liveSig.mean < 22) return { match: false, score: 0, reason: 'Frame too dark — improve lighting' };
+        if (liveSig.contrast < 9) return { match: false, score: 0, reason: 'Camera appears covered or blank' };
+        let dot = 0;
+        for (let i = 0; i < 256; i += 1) {
+          dot += liveSig.vec[i] * refSig.vec[i];
+        }
+        const brightnessDelta = Math.abs(liveSig.mean - refSig.mean);
+        const match = dot >= 0.68 && brightnessDelta <= 80;
+        return {
+          match,
+          score: Math.round(Math.max(0, dot) * 100),
+          reason: match ? 'Matched' : `Low match score (${Math.round(Math.max(0, dot) * 100)}%)`,
+        };
+      };
+
+      const deriveSigFromDataUrl = (dataUrl) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = captureCanvasSnapshot(img, 160, false);
+          resolve(computeFaceSignature(canvas));
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+
+      const speakWelcomeBoss = () => {
+        if (!synth) return;
+        try {
+          synth.cancel();
+          const utter = new SpeechSynthesisUtterance('Welcome, boss.');
+          const voice = pickVoice();
+          if (voice) utter.voice = voice;
+          utter.lang = (voice && voice.lang) || 'en-GB';
+          utter.rate = 0.96;
+          utter.pitch = 0.9;
+          synth.speak(utter);
+        } catch {}
       };
 
       const JBS_LINES = [
-        { text: '> BIOMETRIC SIGNATURE VERIFIED [OK]', cls: 'is-ok' },
-        { text: '> INITIALIZING NEURAL CORE... 100%', cls: '' },
-        { text: '> CALIBRATING HUD TELEMETRY... [OK]', cls: 'is-ok' },
-        { text: '> AUDIO & VOICE SUBSYSTEM... ONLINE', cls: 'is-ok' },
-        { text: '> WELCOME BACK, SIR.', cls: 'is-final' },
+        { text: '> BIOMETRIC FACE MATCH [OK]', cls: 'is-ok' },
+        { text: '> POWER GRID: ONLINE', cls: 'is-ok' },
+        { text: '> WELCOME, BOSS.', cls: 'is-final' },
       ];
 
       const runTechnicalBootSequence = () => {
@@ -3834,37 +4329,57 @@
         const seqEl = document.getElementById('jarvis-boot-seq');
         const termEl = document.getElementById('jbs-terminal');
         const flashEl = document.getElementById('jbs-flash');
+        const photoImg = document.getElementById('jbs-photo-img');
+        const photoFallback = document.getElementById('jbs-photo-fallback');
+
+        if (photoImg) {
+          const src = getBossPhotoSrc();
+          if (src) {
+            photoImg.src = src;
+            photoImg.hidden = false;
+            if (photoFallback) photoFallback.hidden = true;
+          } else {
+            photoImg.src = 'profile.png';
+            photoImg.onload = () => {
+              photoImg.hidden = false;
+              if (photoFallback) photoFallback.hidden = true;
+            };
+            photoImg.onerror = () => {
+              photoImg.hidden = true;
+              if (photoFallback) photoFallback.hidden = false;
+            };
+          }
+        }
 
         const finishBoot = () => {
           document.body.classList.remove('is-bio-locked');
           document.body.classList.add('is-ready');
+          applyHudAvatarPhoto();
           if (seqEl) seqEl.remove();
           if (flashEl) flashEl.remove();
-          if (isAutoLaunch && !isMuted) {
-            hasSpoken = true;
-            setReadout('BOOT', buildGreeting());
-            setSpeakingVisual(true);
-            window.setTimeout(() => { setSpeakingVisual(false); }, 7800);
-          } else if (!isMuted) {
-            speakGreeting(false);
-          }
+          hasSpoken = true;
+          setReadout('BOOT', 'Welcome, boss. All systems online.');
         };
 
         if (!seqEl || !termEl) {
+          speakWelcomeBoss();
           finishBoot();
           return;
         }
 
-        // Phase 1 (0.0s-0.8s): Expanding Arc Reactor rings, radar reticle, scanline sweep
+        // Phase 1 (0.0s-0.85s): Pitch-black -> horizontal power-beam -> flickering lights & photo reveal
         termEl.innerHTML = '';
         termEl.classList.remove('is-visible');
         seqEl.hidden = false;
         void seqEl.offsetWidth;
         seqEl.classList.add('is-active');
 
-        // Phase 2 (0.8s-2.2s): Fast line-by-line terminal boot readout
-        const lineStartMs = 780;
-        const lineStepMs = 275;
+        window.setTimeout(() => {
+          seqEl.classList.add('is-lit');
+          speakWelcomeBoss();
+        }, 420);
+
+        // Phase 2 (0.9s-2.1s): Telemetry lines typing in
         window.setTimeout(() => {
           termEl.classList.add('is-visible');
           JBS_LINES.forEach((entry, idx) => {
@@ -3873,23 +4388,25 @@
               row.className = `jbs-line${entry.cls ? ` ${entry.cls}` : ''}`;
               row.textContent = entry.text;
               termEl.appendChild(row);
-            }, idx * lineStepMs);
+            }, idx * 340);
           });
-        }, lineStartMs);
+        }, 900);
 
-        // Phase 3 (2.2s-2.8s): Glowing flash + zoom-fade reveal into .hud-shell
+        // Phase 3 (2.35s-2.95s): Glowing flash + zoom-fade reveal into .hud-shell
         window.setTimeout(() => {
           if (flashEl) flashEl.classList.add('is-flashing');
           document.body.classList.remove('is-bio-locked');
           document.body.classList.add('is-ready');
           seqEl.classList.add('is-exiting');
-        }, 2200);
+        }, 2350);
 
-        window.setTimeout(finishBoot, 2820);
+        window.setTimeout(finishBoot, 2950);
       };
 
-      const unlockHud = (message = 'ACCESS GRANTED \u2022 WELCOME, SIR') => {
+      const unlockHud = (message = 'ACCESS GRANTED \u2022 WELCOME, BOSS') => {
+        stopCamera();
         if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
+        if (otpInterval) { window.clearInterval(otpInterval); otpInterval = null; }
         setLockoutExpiry(0);
         setFailedAttempts(0);
         if (bootOverlay) bootOverlay.classList.add('is-done');
@@ -3906,7 +4423,7 @@
             window.setTimeout(() => bioLockEl.remove(), 460);
           }
           runTechnicalBootSequence();
-        }, 260);
+        }, 280);
       };
 
       const shakeCard = () => {
@@ -3924,14 +4441,12 @@
           bioTimerEl.hidden = true;
           bioCardEl.classList.remove('is-denied');
           setControlsDisabled(false);
-          if (getSavedCredentialId()) {
-            bioStatusEl.className = 'bio-status';
-            bioStatusEl.textContent = 'Lockout expired — ready to verify';
-            bioActionBtn.textContent = 'RETRY AUTHENTICATION';
-          }
+          bioStatusEl.className = 'bio-status';
+          bioActionBtn.textContent = getSavedFaceRef() ? 'SCAN FACE' : 'ENROLL FACE';
           return false;
         }
 
+        stopCamera();
         bioCardEl.classList.add('is-denied');
         bioStatusEl.className = 'bio-status is-denied';
         bioStatusEl.textContent = 'ACCESS DENIED';
@@ -3953,6 +4468,18 @@
         syncLockoutTimer();
       };
 
+      const recordFailedAttempt = (label) => {
+        const attempts = getFailedAttempts() + 1;
+        if (attempts >= MAX_AUTH_ATTEMPTS) {
+          triggerAccessDenied(`${MAX_AUTH_ATTEMPTS} failed attempts. Locked out for 5 minutes.`);
+          return;
+        }
+        setFailedAttempts(attempts);
+        shakeCard();
+        bioStatusEl.className = 'bio-status is-denied';
+        bioStatusEl.textContent = `${label} (${attempts}/${MAX_AUTH_ATTEMPTS})`;
+      };
+
       const syncPasscodeUI = () => {
         const hasHash = Boolean(getSavedFallbackHash());
         bioPassToggle.textContent = hasHash ? 'USE PASSCODE' : 'SET FALLBACK PASSCODE';
@@ -3960,97 +4487,87 @@
         bioPassSubmit.textContent = hasHash ? 'Unlock' : 'Save';
       };
 
-      const registerFingerprint = async () => {
-        if (!isWebAuthnSupported()) {
-          bioStatusEl.textContent = 'WebAuthn requires HTTPS or localhost.';
-          bioFallbackBtn.hidden = false;
-          return;
-        }
-        try {
-          bioActionBtn.disabled = true;
-          bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Touch MacBook Touch ID sensor (or Use Password)...';
-
-          const rpConfig = { name: 'JARVIS AI' };
-          if (window.location.protocol !== 'file:' && window.location.hostname) {
-            rpConfig.id = window.location.hostname;
-          }
-
-          const credential = await navigator.credentials.create({
-            publicKey: {
-              challenge: crypto.getRandomValues(new Uint8Array(32)),
-              rp: rpConfig,
-              user: {
-                id: crypto.getRandomValues(new Uint8Array(16)),
-                name: 'anubhav@jarvis.local',
-                displayName: 'Anubhav Pandey',
-              },
-              pubKeyCredParams: [
-                { type: 'public-key', alg: -7 },
-                { type: 'public-key', alg: -257 },
-              ],
-              authenticatorSelection: {
-                authenticatorAttachment: 'platform',
-                userVerification: 'required',
-                residentKey: 'preferred',
-              },
-              timeout: 60000,
-              attestation: 'none',
-            },
-          });
-
-          if (!credential || !credential.rawId) {
-            throw new Error('No local Touch ID credential returned.');
-          }
-          const credId = bytesToBase64Url(credential.rawId);
-          try { localStorage.setItem(WEBAUTHN_ID_KEY, credId); } catch {}
-          unlockHud('TOUCH ID REGISTERED \u2022 WELCOME, SIR');
-        } catch (err) {
-          bioActionBtn.disabled = false;
-          const errLabel = `${err?.name || 'Error'}: ${err?.message || 'Unknown WebAuthn error'}`;
-          bioStatusEl.className = 'bio-status is-denied';
-          bioStatusEl.textContent = 'TOUCH ID REGISTRATION FAILED';
-          bioSubnoteEl.textContent = errLabel;
-        }
+      const syncFaceUI = () => {
+        const hasFace = Boolean(getSavedFaceRef());
+        bioActionBtn.textContent = hasFace ? 'SCAN FACE' : 'ENROLL FACE';
+        bioStatusEl.className = 'bio-status';
+        bioStatusEl.textContent = hasFace
+          ? 'Locked — verify with Face Recognition'
+          : 'First-time Face Recognition enrollment';
       };
 
-      const authenticateFingerprint = async () => {
-        if (syncLockoutTimer()) return;
-        const savedId = getSavedCredentialId();
-        if (!savedId) {
-          await registerFingerprint();
+      const runFaceFlow = async () => {
+        if (isScanningFace || syncLockoutTimer()) return;
+        if (!hasCameraAPI()) {
+          bioStatusEl.className = 'bio-status is-denied';
+          bioStatusEl.textContent = 'Camera unavailable — use Passcode';
+          bioSubnoteEl.textContent = 'Webcam Face Recognition requires HTTPS (GitHub Pages) or localhost.';
+          bioPassForm.hidden = false;
+          bioPassInput.focus();
           return;
         }
-        if (!isWebAuthnSupported()) {
-          bioStatusEl.textContent = 'WebAuthn requires HTTPS or localhost.';
-          return;
-        }
+
+        const isEnrolling = !getSavedFaceRef();
+        isScanningFace = true;
+        setControlsDisabled(true);
+        bioCardEl.classList.remove('is-denied', 'is-success');
+
         try {
-          bioActionBtn.disabled = true;
           bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Touch ID prompt active...';
+          bioStatusEl.textContent = 'Activating optical scanner...';
+          await startCamera();
+          faceWrapEl.classList.add('is-scanning');
 
-          const assertion = await navigator.credentials.get({
-            publicKey: {
-              challenge: crypto.getRandomValues(new Uint8Array(32)),
-              allowCredentials: [
-                {
-                  id: base64UrlToBytes(savedId),
-                  type: 'public-key',
-                },
-              ],
-              userVerification: 'required',
-              timeout: 60000,
-            },
-          });
+          bioStatusEl.textContent = isEnrolling
+            ? 'Look at the camera — enrolling face...'
+            : 'Scanning face signature...';
 
-          if (!assertion) {
-            throw new Error('Verification returned empty assertion.');
+          // Realistic 2-second optical scan sweep
+          await new Promise((resolve) => window.setTimeout(resolve, 2000));
+
+          const snapshotCanvas = captureCanvasSnapshot(faceVideoEl, 160, true);
+          const liveSig = computeFaceSignature(snapshotCanvas);
+
+          if (isEnrolling) {
+            if (liveSig.mean < 22 || liveSig.contrast < 9) {
+              throw new Error('Frame too dark or blank. Please ensure good lighting.');
+            }
+            const dataUrl = snapshotCanvas.toDataURL('image/jpeg', 0.78);
+            try {
+              localStorage.setItem(FACE_REF_KEY, dataUrl);
+              localStorage.setItem(FACE_SIG_KEY, JSON.stringify(liveSig));
+            } catch {}
+            stopCamera();
+            applyHudAvatarPhoto();
+            unlockHud('FACE ENROLLED \u2022 WELCOME, BOSS');
+            return;
           }
-          unlockHud('ACCESS GRANTED \u2022 WELCOME, SIR');
+
+          let refSig = getSavedFaceSig();
+          if (!refSig) {
+            refSig = await deriveSigFromDataUrl(getSavedFaceRef());
+          }
+          const result = compareFaceSignatures(liveSig, refSig);
+          stopCamera();
+
+          if (result.match) {
+            unlockHud(`FACE MATCH ${result.score}% \u2022 WELCOME, BOSS`);
+            return;
+          }
+          setControlsDisabled(false);
+          bioSubnoteEl.textContent = `${result.reason}. Align face in good light or use Passcode.`;
+          recordFailedAttempt('FACE MISMATCH');
         } catch (err) {
-          const errLabel = `${err?.name || 'Error'}: ${err?.message || 'Authentication cancelled or failed'}`;
-          triggerAccessDenied(`${errLabel} (5-min lockout active)`);
+          stopCamera();
+          setControlsDisabled(false);
+          const errLabel = `${err?.name || 'CameraError'}: ${err?.message || 'Camera access denied'}`;
+          bioStatusEl.className = 'bio-status is-denied';
+          bioStatusEl.textContent = 'CAMERA UNAVAILABLE — USE PASSCODE';
+          bioSubnoteEl.textContent = errLabel;
+          bioPassForm.hidden = false;
+          bioPassInput.focus();
+        } finally {
+          isScanningFace = false;
         }
       };
 
@@ -4089,94 +4606,262 @@
         const enteredHash = await sha256Hex(entered);
         bioPassInput.value = '';
         if (enteredHash === savedHash) {
-          unlockHud('ACCESS GRANTED \u2022 WELCOME, SIR');
+          unlockHud('ACCESS GRANTED \u2022 WELCOME, BOSS');
           return;
         }
-
-        const attempts = getFailedAttempts() + 1;
-        if (attempts >= MAX_PASSCODE_ATTEMPTS) {
-          triggerAccessDenied('3 incorrect passcode attempts. Locked out for 5 minutes.');
-          return;
-        }
-        setFailedAttempts(attempts);
-        shakeCard();
-        bioStatusEl.className = 'bio-status is-denied';
-        bioStatusEl.textContent = `INCORRECT PASSCODE (${attempts}/${MAX_PASSCODE_ATTEMPTS})`;
+        recordFailedAttempt('INCORRECT PASSCODE');
       };
 
-      const initBiometricLock = async () => {
+      const generateSixDigitOtp = () => {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        return String(100000 + (buf[0] % 900000));
+      };
+
+      const syncOtpTimer = () => {
+        const remaining = activeOtpExpiry - Date.now();
+        if (remaining <= 0) {
+          if (otpInterval) { window.clearInterval(otpInterval); otpInterval = null; }
+          activeOtpHash = '';
+          activeOtpExpiry = 0;
+          otpTimerEl.hidden = true;
+          otpTimerEl.classList.remove('is-expiring');
+          if (!activeOtpVerified && !otpStepCode.hidden) {
+            otpFeedbackEl.textContent = 'Access code expired. Please request a new code.';
+            otpStepCode.hidden = true;
+            otpStepEmail.hidden = false;
+          }
+          return;
+        }
+        otpTimerEl.hidden = false;
+        otpTimerEl.textContent = formatCountdown(remaining);
+        otpTimerEl.classList.toggle('is-expiring', remaining < 60000);
+      };
+
+      const handleSendOtp = async () => {
+        if (syncLockoutTimer()) return;
+        const email = String(otpEmailInput.value ?? '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          otpFeedbackEl.textContent = 'Please enter a valid email address.';
+          return;
+        }
+        try { localStorage.setItem(RECOVERY_EMAIL_KEY, email); } catch {}
+
+        const { serviceId, templateId, publicKey } = getEmailJSConfig();
+        if (!serviceId || !templateId || !publicKey) {
+          otpFeedbackEl.textContent = 'EmailJS is not configured yet. Set EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, and EMAILJS_PUBLIC_KEY (or click Configure EmailJS IDs above).';
+          otpCfgBox.hidden = false;
+          return;
+        }
+
+        const otpCode = generateSixDigitOtp();
+        try {
+          otpSendBtn.disabled = true;
+          otpFeedbackEl.textContent = 'Sending 6-digit access code via EmailJS...';
+          const resp = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: serviceId,
+              template_id: templateId,
+              user_id: publicKey,
+              template_params: {
+                to_email: email,
+                otp_code: otpCode,
+                app_name: 'JARVIS AI HUD',
+                expires_in: '5 minutes',
+              },
+            }),
+          });
+          if (!resp.ok) {
+            const errText = await resp.text();
+            throw new Error(`HTTP ${resp.status}: ${errText || resp.statusText}`);
+          }
+          activeOtpHash = await sha256Hex(otpCode);
+          activeOtpExpiry = Date.now() + OTP_TTL_MS;
+          activeOtpVerified = false;
+          otpStepEmail.hidden = true;
+          otpStepCode.hidden = false;
+          otpStepNewPass.hidden = true;
+          otpCodeInput.value = '';
+          otpCodeInput.focus();
+          otpFeedbackEl.textContent = `6-digit access code sent to ${email}. Valid for 5 minutes.`;
+          if (otpInterval) window.clearInterval(otpInterval);
+          syncOtpTimer();
+          otpInterval = window.setInterval(syncOtpTimer, 1000);
+        } catch (err) {
+          otpFeedbackEl.textContent = `Email send failed: ${err?.message || 'Network error'}`;
+        } finally {
+          otpSendBtn.disabled = false;
+        }
+      };
+
+      const handleVerifyOtp = async () => {
+        if (syncLockoutTimer()) return;
+        const entered = String(otpCodeInput.value ?? '').trim();
+        if (!activeOtpHash || Date.now() > activeOtpExpiry) {
+          otpFeedbackEl.textContent = 'No active code or code expired. Send a new code.';
+          otpStepCode.hidden = true;
+          otpStepEmail.hidden = false;
+          return;
+        }
+        const enteredHash = await sha256Hex(entered);
+        otpCodeInput.value = '';
+        if (enteredHash === activeOtpHash) {
+          activeOtpVerified = true;
+          activeOtpHash = '';
+          if (otpInterval) { window.clearInterval(otpInterval); otpInterval = null; }
+          otpTimerEl.hidden = true;
+          otpStepCode.hidden = true;
+          otpStepNewPass.hidden = false;
+          otpNewPassInput.focus();
+          otpFeedbackEl.textContent = 'Code verified. Enter your new fallback passcode.';
+          return;
+        }
+        otpFeedbackEl.textContent = 'Invalid access code.';
+        recordFailedAttempt('INVALID OTP');
+      };
+
+      const handleSaveNewPasscode = async () => {
+        if (!activeOtpVerified) return;
+        const nextPass = String(otpNewPassInput.value ?? '').trim();
+        if (nextPass.length < 4) {
+          otpFeedbackEl.textContent = 'New passcode must be at least 4 characters.';
+          return;
+        }
+        const newHash = await sha256Hex(nextPass);
+        try {
+          localStorage.setItem(FALLBACK_HASH_KEY, newHash);
+          localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+          localStorage.removeItem(WEBAUTHN_LOCK_KEY);
+        } catch {}
+        otpNewPassInput.value = '';
+        activeOtpVerified = false;
+        otpPanelEl.hidden = true;
+        otpStepEmail.hidden = false;
+        otpStepCode.hidden = true;
+        otpStepNewPass.hidden = true;
         syncPasscodeUI();
+        bioPassForm.hidden = false;
+        bioPassInput.focus();
+        bioStatusEl.className = 'bio-status is-success';
+        bioStatusEl.textContent = 'Passcode reset complete (SHA-256 saved)';
+        bioSubnoteEl.textContent = 'Enter your new passcode to unlock.';
+      };
+
+      const initBossPhotoUploader = () => {
+        applyHudAvatarPhoto();
+        if (!changePhotoBtn || !bossPhotoInput) return;
+        changePhotoBtn.addEventListener('click', () => bossPhotoInput.click());
+        bossPhotoInput.addEventListener('change', () => {
+          const file = bossPhotoInput.files && bossPhotoInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = captureCanvasSnapshot(img, 200, false);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+              try { localStorage.setItem(BOSS_PHOTO_KEY, dataUrl); } catch {}
+              applyHudAvatarPhoto();
+              setReadout('PHOTO', 'Profile photo updated for HUD and boot sequence.', false, false);
+            };
+            img.src = String(reader.result || '');
+          };
+          reader.readAsDataURL(file);
+          bossPhotoInput.value = '';
+        });
+      };
+
+      const initBiometricLock = () => {
+        initBossPhotoUploader();
+        syncPasscodeUI();
+
+        try {
+          const savedEmail = localStorage.getItem(RECOVERY_EMAIL_KEY) || '';
+          if (savedEmail) otpEmailInput.value = savedEmail;
+          otpCfgService.value = localStorage.getItem(EMAILJS_SERVICE_LS) || '';
+          otpCfgTemplate.value = localStorage.getItem(EMAILJS_TEMPLATE_LS) || '';
+          otpCfgPublic.value = localStorage.getItem(EMAILJS_PUBLIC_LS) || '';
+        } catch {}
 
         bioPassToggle.addEventListener('click', () => {
           if (syncLockoutTimer()) return;
+          otpPanelEl.hidden = true;
           bioPassForm.hidden = !bioPassForm.hidden;
           if (!bioPassForm.hidden) bioPassInput.focus();
         });
         bioPassForm.addEventListener('submit', handlePasscodeSubmit);
 
-        if (bioResetBtn) {
-          bioResetBtn.addEventListener('click', () => {
-            if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
-            try {
-              localStorage.removeItem(WEBAUTHN_ID_KEY);
-              localStorage.removeItem(FALLBACK_HASH_KEY);
-              localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
-              localStorage.removeItem(WEBAUTHN_LOCK_KEY);
-            } catch {}
-            bioCardEl.classList.remove('is-denied', 'is-success');
-            bioTimerEl.hidden = true;
-            bioPassInput.value = '';
-            bioPassForm.hidden = true;
-            setControlsDisabled(false);
-            syncPasscodeUI();
-            bioActionBtn.textContent = 'REGISTER FINGERPRINT (FIRST TIME)';
-            bioStatusEl.className = 'bio-status';
-            bioStatusEl.textContent = 'Lock reset — ready to re-register Touch ID';
-            bioSubnoteEl.textContent = 'Cleared saved credential ID, passcode hash, and lockout timer.';
-          });
-        }
+        bioForgotBtn.addEventListener('click', () => {
+          if (syncLockoutTimer()) return;
+          bioPassForm.hidden = true;
+          otpPanelEl.hidden = !otpPanelEl.hidden;
+          if (!otpPanelEl.hidden) {
+            otpStepEmail.hidden = activeOtpVerified;
+            otpStepCode.hidden = true;
+            otpStepNewPass.hidden = !activeOtpVerified;
+            otpEmailInput.focus();
+          }
+        });
+        otpSendBtn.addEventListener('click', handleSendOtp);
+        otpVerifyBtn.addEventListener('click', handleVerifyOtp);
+        otpSavePassBtn.addEventListener('click', handleSaveNewPasscode);
+        otpCfgToggle.addEventListener('click', () => { otpCfgBox.hidden = !otpCfgBox.hidden; });
+        otpCfgSave.addEventListener('click', () => {
+          try {
+            localStorage.setItem(EMAILJS_SERVICE_LS, String(otpCfgService.value ?? '').trim());
+            localStorage.setItem(EMAILJS_TEMPLATE_LS, String(otpCfgTemplate.value ?? '').trim());
+            localStorage.setItem(EMAILJS_PUBLIC_LS, String(otpCfgPublic.value ?? '').trim());
+          } catch {}
+          otpCfgBox.hidden = true;
+          otpFeedbackEl.textContent = 'EmailJS config saved locally in this browser.';
+        });
 
-        // Local file:// autolaunch bypasses lock since WebAuthn/SubtleCrypto require HTTPS/localhost
-        if (!isWebAuthnSupported()) {
+        bioResetBtn.addEventListener('click', () => {
+          stopCamera();
+          if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
+          if (otpInterval) { window.clearInterval(otpInterval); otpInterval = null; }
+          activeOtpHash = '';
+          activeOtpExpiry = 0;
+          activeOtpVerified = false;
+          try {
+            localStorage.removeItem(FACE_REF_KEY);
+            localStorage.removeItem(FACE_SIG_KEY);
+            localStorage.removeItem(WEBAUTHN_ID_KEY);
+            localStorage.removeItem(FALLBACK_HASH_KEY);
+            localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+            localStorage.removeItem(WEBAUTHN_LOCK_KEY);
+          } catch {}
+          bioCardEl.classList.remove('is-denied', 'is-success');
+          bioTimerEl.hidden = true;
+          otpPanelEl.hidden = true;
+          bioPassInput.value = '';
+          bioPassForm.hidden = true;
+          setControlsDisabled(false);
+          syncPasscodeUI();
+          syncFaceUI();
+          bioSubnoteEl.textContent = 'Cleared saved face data, passcode hash, and lockout timer.';
+        });
+
+        // Local file:// autolaunch bypasses lock since camera/WebCrypto require HTTPS/localhost
+        if (!window.isSecureContext) {
           bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
-          bioSubnoteEl.textContent = 'Biometric & SHA-256 passcode lock activate automatically on HTTPS (GitHub Pages) or localhost.';
+          bioStatusEl.textContent = 'Face Scan requires HTTPS or localhost';
+          bioSubnoteEl.textContent = 'Face Recognition & SHA-256 passcode lock activate automatically on HTTPS (GitHub Pages) or localhost.';
           bioActionBtn.hidden = true;
           bioPassToggle.hidden = !hasSubtleCrypto();
           bioFallbackBtn.hidden = false;
           bioFallbackBtn.addEventListener('click', () => unlockHud('LOCAL PREVIEW UNLOCKED'));
           if (window.location.protocol === 'file:' && isAutoLaunch) {
-            unlockHud('LOCAL BOOT \u2022 WELCOME, SIR');
+            unlockHud('LOCAL BOOT \u2022 WELCOME, BOSS');
           }
           return;
         }
 
-        const savedId = getSavedCredentialId();
-        let hasLocalTouchId = true;
-        if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
-          try {
-            hasLocalTouchId = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-          } catch {}
-        }
-
-        if (!savedId) {
-          bioActionBtn.textContent = 'REGISTER FINGERPRINT (FIRST TIME)';
-          bioStatusEl.textContent = hasLocalTouchId
-            ? 'First-time MacBook Touch ID setup'
-            : 'Use MacBook Touch ID or enter Fallback Passcode.';
-        } else {
-          bioActionBtn.textContent = 'AUTHENTICATE';
-          bioStatusEl.textContent = hasLocalTouchId
-            ? 'Locked — verify with MacBook Touch ID'
-            : 'Use MacBook Touch ID or enter Fallback Passcode.';
-          if (!hasLocalTouchId) bioPassForm.hidden = false;
-          syncLockoutTimer();
-        }
-
-        bioActionBtn.addEventListener('click', () => {
-          if (getSavedCredentialId()) authenticateFingerprint();
-          else registerFingerprint();
-        });
+        syncFaceUI();
+        syncLockoutTimer();
+        bioActionBtn.addEventListener('click', runFaceFlow);
       };
 
       initBiometricLock();

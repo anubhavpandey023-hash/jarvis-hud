@@ -3520,6 +3520,26 @@
       font-weight: 700;
     }
 
+    .hud-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(167, 139, 250, 0.52);
+      background: rgba(139, 92, 246, 0.14);
+      color: #ddd6fe;
+    }
+    .hud-mode-badge.is-demo {
+      border-color: rgba(0, 212, 255, 0.56);
+      background: rgba(0, 180, 255, 0.14);
+      color: #9beeff;
+    }
+
     /* ---------- Multi-User Onboarding Wizard & Install Guide Modals ---------- */
     .pill-btn--guide {
       border-color: rgba(251, 191, 36, 0.55) !important;
@@ -3953,6 +3973,7 @@
               <span class="led led--ok" aria-hidden="true"></span>
               <span id="cmd-status-text">ONLINE &bull; PERSONAL DECK</span>
             </span>
+            <span class="hud-mode-badge" id="hud-mode-badge">PERSONAL DECK</span>
           </div>
           <p class="cmd-bio" id="cmd-header-bio">Your personalized Mark-IX Command Deck. Configure your profile anytime via Edit Profile.</p>
           <div class="cmd-tags" id="cmd-header-tags">
@@ -4924,10 +4945,34 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       const notesChars = document.getElementById('notes-chars');
       let noteTimer;
 
-      try {
-        const savedNotes = localStorage.getItem(NOTES_KEY);
-        if (savedNotes !== null) notesEl.value = savedNotes;
-      } catch {}
+      const getProfileScopeSuffix = () => {
+        try {
+          const raw = localStorage.getItem('jarvis_user_profile');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.mode === 'demo') return 'demo';
+            if (p && p.name) {
+              const slug = String(p.name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24);
+              if (slug) return `user_${slug}`;
+            }
+          }
+        } catch {}
+        return 'demo';
+      };
+
+      const getActiveTasksKey = () => `${TASKS_KEY}_${getProfileScopeSuffix()}`;
+      const getActiveNotesKey = () => `${NOTES_KEY}_${getProfileScopeSuffix()}`;
+
+      const loadNotesFromStorage = () => {
+        try {
+          const savedNotes = localStorage.getItem(getActiveNotesKey());
+          notesEl.value = savedNotes !== null ? savedNotes : '';
+        } catch {
+          notesEl.value = '';
+        }
+        notesChars.textContent = `${notesEl.value.length} chars`;
+      };
+      loadNotesFromStorage();
 
       const updateCharCount = () => {
         notesChars.textContent = `${notesEl.value.length} chars`;
@@ -4940,7 +4985,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         clearTimeout(noteTimer);
         noteTimer = setTimeout(() => {
           try {
-            localStorage.setItem(NOTES_KEY, notesEl.value);
+            localStorage.setItem(getActiveNotesKey(), notesEl.value);
             const t = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
             notesStatus.textContent = `Saved ${t}`;
           } catch {
@@ -4962,8 +5007,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       let tasks = [];
       let lastAddedTaskId = null;
       const loadTasksFromStorage = () => {
+        tasks = [];
         try {
-          const raw = localStorage.getItem(TASKS_KEY);
+          const raw = localStorage.getItem(getActiveTasksKey());
           const parsed = raw ? JSON.parse(raw) : [];
           if (Array.isArray(parsed)) tasks = parsed;
         } catch {}
@@ -4971,7 +5017,13 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       loadTasksFromStorage();
 
       const saveTasks = () => {
-        try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
+        try { localStorage.setItem(getActiveTasksKey(), JSON.stringify(tasks)); } catch {}
+      };
+
+      const reloadScopedUserData = () => {
+        loadNotesFromStorage();
+        loadTasksFromStorage();
+        if (typeof renderTasks === 'function') renderTasks();
       };
 
       const flashTasksPanel = () => {
@@ -5835,7 +5887,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       }
 
       const pollLatestEmails = async () => {
-        if (!/^https?:$/i.test(window.location.protocol)) return;
+        // Never expose local private emails inside public Creator Demo or on static GitHub Pages
+        const isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+        if (!isLocalHost || window.__jarvisIsDemoMode) {
+          if (emailAlertCard) emailAlertCard.hidden = true;
+          return;
+        }
         try {
           const resp = await fetch('./latest_emails.json', { cache: 'no-store' });
           if (!resp.ok) return;
@@ -7292,9 +7349,11 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         }
       };
 
-      const loadGitHubMatrix = async () => {
-        if (!GH_USER) return;
-        const targetUser = GH_USER;
+      const loadGitHubMatrix = async (explicitUser) => {
+        const targetUser = String(explicitUser || GH_USER || '').trim().replace(/^@/, '');
+        if (!targetUser) return;
+        GH_USER = targetUser;
+        window.__jarvisActiveGitHub = targetUser;
         const syncBtn = document.getElementById('btn-gh-sync');
         const syncTag = document.getElementById('matrix-sync-tag');
         const pingTag = document.getElementById('matrix-ping-tag');
@@ -8030,6 +8089,17 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           window.__jarvisActiveFirstName = firstName;
           window.__jarvisActiveGitHub = ghHandle;
           window.__jarvisIsCustomUser = !isDemo;
+          window.__jarvisIsDemoMode = isDemo;
+
+          const modeBadge = document.getElementById('hud-mode-badge');
+          if (modeBadge) {
+            modeBadge.textContent = isDemo ? 'CREATOR DEMO' : 'PERSONAL DECK';
+            modeBadge.classList.toggle('is-demo', isDemo);
+          }
+
+          // Reload strictly isolated per-user tasks & notes
+          reloadScopedUserData();
+          if (isDemo && emailAlertCard) emailAlertCard.hidden = true;
 
           const nameEl = document.getElementById('cmd-header-name');
           const statusEl = document.getElementById('cmd-status-text');
@@ -8087,7 +8157,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
               const hLabel = document.getElementById('hub-gh-handle');
               if (hLabel) hLabel.textContent = ghHandle;
             }
-            loadGitHubMatrix();
+            loadGitHubMatrix(ghHandle);
           } else {
             const pillEl = document.getElementById('gh-live-pill');
             const labelEl = document.getElementById('gh-live-label');
@@ -8100,9 +8170,40 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             if (updatedEl) updatedEl.textContent = 'Add your GitHub handle in Edit Profile to sync live repos';
           }
 
-          if (scIg) scIg.hidden = !igHandle;
-          if (hubIg) hubIg.hidden = !igHandle;
-          if (igHandle && !isDemo) {
+          if (scIg) scIg.hidden = !isDemo && !igHandle;
+          if (hubIg) hubIg.hidden = !isDemo && !igHandle;
+          if (isDemo) {
+            const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
+            if (igCopy) igCopy.textContent = '@pandey_brothers_53 & @anubhav.forsureee \u2014 Lifestyle, rides, brotherhood, and daily reels straight from Mumbai.';
+            const igBtns = scIg ? scIg.querySelector('.social-btn-row') : null;
+            if (igBtns) {
+              igBtns.innerHTML = '';
+              [
+                ['@pandey_brothers_53 \u2197', 'https://www.instagram.com/pandey_brothers_53/'],
+                ['Personal \u2197', 'https://www.instagram.com/anubhav.forsureee/'],
+              ].forEach(([lbl, href]) => {
+                const a = document.createElement('a');
+                a.className = 'social-cta social-cta--ig';
+                a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = lbl;
+                igBtns.appendChild(a);
+              });
+            }
+            const hubIgHandle = document.getElementById('hub-ig-handle');
+            const hubIgLinks = document.getElementById('hub-ig-links');
+            if (hubIgHandle) hubIgHandle.textContent = '@pandey_brothers_53 & @anubhav.forsureee';
+            if (hubIgLinks) {
+              hubIgLinks.innerHTML = '';
+              [
+                ['@pandey_brothers_53 \u2197', 'https://www.instagram.com/pandey_brothers_53/'],
+                ['@anubhav.forsureee \u2197', 'https://www.instagram.com/anubhav.forsureee/'],
+              ].forEach(([lbl, href]) => {
+                const a = document.createElement('a');
+                a.className = 'hub-sub-link';
+                a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = lbl;
+                hubIgLinks.appendChild(a);
+              });
+            }
+          } else if (igHandle) {
             const igUrl = `https://www.instagram.com/${encodeURIComponent(igHandle)}/`;
             const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
             if (igCopy) igCopy.textContent = `@${igHandle} \u2014 Connected Instagram profile.`;
@@ -8132,9 +8233,40 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           }
 
-          if (scYt) scYt.hidden = !ytUrl;
-          if (hubYt) hubYt.hidden = !ytUrl;
-          if (ytUrl && !isDemo) {
+          if (scYt) scYt.hidden = !isDemo && !ytUrl;
+          if (hubYt) hubYt.hidden = !isDemo && !ytUrl;
+          if (isDemo) {
+            const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
+            if (ytCopy) ytCopy.textContent = 'Anubhav pandey & PandeyJii Vloggers \u2014 Lifestyle, Travel & Fitness Vlogs, bikes, and tech builds.';
+            const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;
+            if (ytBtns) {
+              ytBtns.innerHTML = '';
+              [
+                ['PandeyJii Vloggers \u2197', 'https://www.youtube.com/results?search_query=PandeyJii+Vloggers'],
+                ['Anubhav pandey \u2197', 'https://www.youtube.com/results?search_query=Anubhav+pandey'],
+              ].forEach(([lbl, href]) => {
+                const a = document.createElement('a');
+                a.className = 'social-cta social-cta--yt';
+                a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = lbl;
+                ytBtns.appendChild(a);
+              });
+            }
+            const hubYtHandle = document.getElementById('hub-yt-handle');
+            const hubYtLinks = document.getElementById('hub-yt-links');
+            if (hubYtHandle) hubYtHandle.textContent = 'Anubhav pandey & PandeyJii Vloggers';
+            if (hubYtLinks) {
+              hubYtLinks.innerHTML = '';
+              [
+                ['PandeyJii Vloggers \u2197', 'https://www.youtube.com/results?search_query=PandeyJii+Vloggers'],
+                ['Anubhav pandey \u2197', 'https://www.youtube.com/results?search_query=Anubhav+pandey'],
+              ].forEach(([lbl, href]) => {
+                const a = document.createElement('a');
+                a.className = 'hub-sub-link';
+                a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = lbl;
+                hubYtLinks.appendChild(a);
+              });
+            }
+          } else if (ytUrl) {
             const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
             if (ytCopy) ytCopy.textContent = `${fullName}'s YouTube channel.`;
             const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;

@@ -4247,13 +4247,13 @@
           <span>LIVE SOCIAL MATRIX</span>
           <span class="live-pill is-offline" id="gh-live-pill">
             <span class="live-dot" aria-hidden="true"></span>
-            <span id="gh-live-label">SYNCING</span>
+            <span id="gh-live-label">NOT LINKED</span>
           </span>
         </h2>
         <div class="matrix-head-right">
           <div class="matrix-telemetry" aria-label="Matrix telemetry">
-            <span id="matrix-sync-tag">SYNC: OK</span>
-            <span id="matrix-ping-tag">PING: 18ms</span>
+            <span id="matrix-sync-tag">SYNC: IDLE</span>
+            <span id="matrix-ping-tag">PING: --</span>
             <span id="matrix-node-label">NODE: GLOBAL</span>
           </div>
           <button type="button" class="gh-sync-btn" id="btn-gh-sync" title="Refresh GitHub data now">
@@ -4288,16 +4288,16 @@
           </div>
 
           <ul class="gh-repo-list" id="gh-repo-list">
-            <li class="gh-repo-item"><span class="gh-repo-name">Loading latest repos...</span></li>
+            <li class="gh-repo-item"><span class="gh-repo-name">No GitHub username linked. Click Edit Profile to add yours.</span></li>
           </ul>
 
-          <div class="social-btn-row">
-            <a href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer" class="social-cta">Open GitHub &#8599;</a>
+          <div class="social-btn-row" id="gh-btn-row">
+            <button type="button" class="social-cta" id="btn-gh-link-prompt">Link GitHub</button>
           </div>
         </article>
 
-        <!-- Instagram Creator Card -->
-        <article class="social-card social-card--ig" id="sc-instagram" aria-label="Instagram Creator Profile">
+        <!-- Instagram Creator Card (neutral static placeholder; populated dynamically by active mode) -->
+        <article class="social-card social-card--ig" id="sc-instagram" aria-label="Instagram Profile">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -4306,23 +4306,16 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping radar-ping--pink" aria-hidden="true"></span>
-              <span>ACTIVE LINK</span>
+              <span id="ig-status-label">READY</span>
             </span>
           </div>
-          <p class="social-copy"><strong>@pandey_brothers_53</strong> &mdash; Lifestyle, rides, brotherhood, and daily reels straight from Mumbai. Plus personal feed <strong>@anubhav.forsureee</strong>.</p>
-          <div class="social-tags">
-            <span class="social-chip">Reels</span>
-            <span class="social-chip">Travel</span>
-            <span class="social-chip">Mumbai</span>
-          </div>
-          <div class="social-btn-row">
-            <a href="https://www.instagram.com/pandey_brothers_53/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--ig">@pandey_brothers_53 &#8599;</a>
-            <a href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--ig">Personal &#8599;</a>
-          </div>
+          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your Instagram.</p>
+          <div class="social-tags" id="ig-tags"></div>
+          <div class="social-btn-row"></div>
         </article>
 
-        <!-- YouTube Dual-Channel Card -->
-        <article class="social-card social-card--yt" id="sc-youtube" aria-label="YouTube Channels">
+        <!-- YouTube Channel Card (neutral static placeholder; populated dynamically by active mode) -->
+        <article class="social-card social-card--yt" id="sc-youtube" aria-label="YouTube Channel">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z"/></svg>
@@ -4331,23 +4324,16 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping radar-ping--red" aria-hidden="true"></span>
-              <span>ACTIVE LINK</span>
+              <span id="yt-status-label">READY</span>
             </span>
           </div>
-          <p class="social-copy"><strong>Anubhav pandey</strong> &amp; <strong>PandeyJii Vloggers</strong> &mdash; Lifestyle, Travel &amp; Fitness Vlogs, bikes, and tech builds.</p>
-          <div class="social-tags">
-            <span class="social-chip">Lifestyle</span>
-            <span class="social-chip">Travel</span>
-            <span class="social-chip">Fitness Vlogs</span>
-          </div>
-          <div class="yt-feed-slot" id="yt-feed-slot">RSS / latest video slot ready &mdash; connect a YouTube RSS-to-JSON feed or embed URL to show newest uploads here.</div>
-          <div class="social-btn-row">
-            <a href="https://www.youtube.com/results?search_query=PandeyJii+Vloggers" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--yt">PandeyJii Vloggers &#8599;</a>
-            <a href="https://www.youtube.com/results?search_query=Anubhav+pandey" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--yt">Anubhav pandey &#8599;</a>
-          </div>
+          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your YouTube channel.</p>
+          <div class="social-tags" id="yt-tags"></div>
+          <div class="yt-feed-slot" id="yt-feed-slot" hidden>RSS / latest video slot ready.</div>
+          <div class="social-btn-row"></div>
         </article>
 
-        <!-- Portfolio Launch Card -->
+        <!-- Portfolio Launch Card (neutral static placeholder; populated dynamically by active mode) -->
         <article class="social-card social-card--pf" id="sc-portfolio" aria-label="Portfolio Launch">
           <div class="social-card-head">
             <span class="social-brand">
@@ -4357,18 +4343,12 @@
             <span class="card-telemetry">
               <span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="radar-ping" aria-hidden="true"></span>
-              <span>READY</span>
+              <span id="pf-status-label">READY</span>
             </span>
           </div>
-          <p class="social-copy">Explore live Data Science projects, Jarvis AI assistant architecture, skills, and interactive showcase hosted on GitHub Pages.</p>
-          <div class="social-tags">
-            <span class="social-chip">Python</span>
-            <span class="social-chip">Data Science</span>
-            <span class="social-chip">Jarvis AI</span>
-          </div>
-          <div class="social-btn-row">
-            <a href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer" class="social-cta social-cta--pf">Launch Portfolio &#8599;</a>
-          </div>
+          <p class="social-copy">Not connected &mdash; Click Edit Profile to link your portfolio website.</p>
+          <div class="social-tags" id="pf-tags"></div>
+          <div class="social-btn-row"></div>
         </article>
       </div>
     </section>
@@ -4391,31 +4371,25 @@
         <button type="button" class="caps-close-btn" id="hub-close-btn">Close</button>
       </div>
       <div class="hub-nodes" id="hub-nodes-grid">
-        <a class="hub-node" id="hub-node-gh" href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer">
+        <a class="hub-node" id="hub-node-gh" href="https://github.com" target="_blank" rel="noopener noreferrer" hidden>
           <span class="hub-node-title">GitHub</span>
-          <span class="hub-node-handle" id="hub-gh-handle">anubhavpandey023-hash</span>
-          <span class="cmd-source-note">Repositories, Jarvis AI &amp; Open Source &#8599;</span>
+          <span class="hub-node-handle" id="hub-gh-handle">Not linked</span>
+          <span class="cmd-source-note">Repositories &amp; Open Source &#8599;</span>
         </a>
-        <div class="hub-node hub-node--ig" id="hub-node-ig">
+        <div class="hub-node hub-node--ig" id="hub-node-ig" hidden>
           <span class="hub-node-title" style="color:#f9a8d4;">Instagram</span>
-          <span class="hub-node-handle" id="hub-ig-handle">@pandey_brothers_53 &amp; @anubhav.forsureee</span>
-          <div class="hub-node-sub-links" id="hub-ig-links">
-            <a class="hub-sub-link" href="https://www.instagram.com/pandey_brothers_53/" target="_blank" rel="noopener noreferrer">@pandey_brothers_53 &#8599;</a>
-            <a class="hub-sub-link" href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer">@anubhav.forsureee &#8599;</a>
-          </div>
+          <span class="hub-node-handle" id="hub-ig-handle">Not linked</span>
+          <div class="hub-node-sub-links" id="hub-ig-links"></div>
         </div>
-        <div class="hub-node hub-node--yt" id="hub-node-yt">
+        <div class="hub-node hub-node--yt" id="hub-node-yt" hidden>
           <span class="hub-node-title" style="color:#ff8fa3;">YouTube</span>
-          <span class="hub-node-handle" id="hub-yt-handle">Anubhav pandey &amp; PandeyJii Vloggers</span>
-          <div class="hub-node-sub-links" id="hub-yt-links">
-            <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=PandeyJii+Vloggers" target="_blank" rel="noopener noreferrer">PandeyJii Vloggers &#8599;</a>
-            <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=Anubhav+pandey" target="_blank" rel="noopener noreferrer">Anubhav pandey &#8599;</a>
-          </div>
+          <span class="hub-node-handle" id="hub-yt-handle">Not linked</span>
+          <div class="hub-node-sub-links" id="hub-yt-links"></div>
         </div>
-        <a class="hub-node hub-node--pf" id="hub-node-pf" href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer">
+        <a class="hub-node hub-node--pf" id="hub-node-pf" href="#" target="_blank" rel="noopener noreferrer" hidden>
           <span class="hub-node-title" style="color:#82fbd0;">Portfolio</span>
-          <span class="hub-node-handle" id="hub-pf-handle">anubhavpandey023-hash.github.io</span>
-          <span class="cmd-source-note">Live Developer &amp; Data Science Showcase &#8599;</span>
+          <span class="hub-node-handle" id="hub-pf-handle">Not linked</span>
+          <span class="cmd-source-note">Personal Website Showcase &#8599;</span>
         </a>
       </div>
     </div>
@@ -7350,24 +7324,91 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       };
 
       const loadGitHubMatrix = async (explicitUser) => {
-        const targetUser = String(explicitUser || GH_USER || '').trim().replace(/^@/, '');
-        if (!targetUser) return;
-        GH_USER = targetUser;
-        window.__jarvisActiveGitHub = targetUser;
+        const targetUser = String(explicitUser !== undefined ? explicitUser : (GH_USER || '')).trim().replace(/^@/, '');
         const syncBtn = document.getElementById('btn-gh-sync');
+        const pillEl = document.getElementById('gh-live-pill');
+        const labelEl = document.getElementById('gh-live-label');
         const syncTag = document.getElementById('matrix-sync-tag');
         const pingTag = document.getElementById('matrix-ping-tag');
+        const updatedEl = document.getElementById('matrix-updated-at');
+        const followersEl = document.getElementById('gh-followers');
+        const reposCountEl = document.getElementById('gh-repos-count');
+        const avatarEl = document.getElementById('gh-card-avatar');
+        const repoListEl = document.getElementById('gh-repo-list');
+        const ghBtnRow = document.getElementById('gh-btn-row');
+
+        // Immediately clear SYNCING spinner when no GitHub username is linked
+        if (!targetUser) {
+          GH_USER = '';
+          window.__jarvisActiveGitHub = '';
+          if (syncBtn) syncBtn.classList.remove('is-syncing');
+          if (pillEl && labelEl) {
+            pillEl.classList.remove('is-cached');
+            pillEl.classList.add('is-offline');
+            labelEl.textContent = 'NOT LINKED';
+          }
+          if (followersEl) followersEl.textContent = '--';
+          if (reposCountEl) reposCountEl.textContent = '--';
+          if (avatarEl) { avatarEl.removeAttribute('src'); avatarEl.hidden = true; }
+          if (repoListEl) {
+            repoListEl.innerHTML = '';
+            const li = document.createElement('li');
+            li.className = 'gh-repo-item';
+            const span = document.createElement('span');
+            span.className = 'gh-repo-name';
+            span.textContent = 'No GitHub username linked. Click Edit Profile to add yours.';
+            li.appendChild(span);
+            repoListEl.appendChild(li);
+          }
+          if (ghBtnRow) {
+            ghBtnRow.innerHTML = '';
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'social-cta';
+            b.textContent = 'Edit Profile to Link';
+            b.addEventListener('click', () => {
+              const sw = document.getElementById('btn-switch-user');
+              if (sw) sw.click();
+            });
+            ghBtnRow.appendChild(b);
+          }
+          if (syncTag) syncTag.textContent = 'SYNC: IDLE';
+          if (pingTag) pingTag.textContent = 'PING: --';
+          if (updatedEl) updatedEl.textContent = 'Add your GitHub username in Edit Profile to sync live repos';
+          return;
+        }
+
+        GH_USER = targetUser;
+        window.__jarvisActiveGitHub = targetUser;
         if (syncBtn) syncBtn.classList.add('is-syncing');
+        if (ghBtnRow) {
+          ghBtnRow.innerHTML = '';
+          const a = document.createElement('a');
+          a.className = 'social-cta';
+          a.href = `https://github.com/${encodeURIComponent(targetUser)}`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = `Open @${targetUser} \u2197`;
+          ghBtnRow.appendChild(a);
+        }
+
         const cached = getCachedGitHub(targetUser);
         if (cached && (cached.profile || cached.repos)) {
           renderGitHubMatrix(cached.profile, cached.repos, 'cached');
         }
         const t0 = performance.now();
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timeoutId = ctrl ? window.setTimeout(() => ctrl.abort(), 6000) : 0;
         try {
+          const fetchOpts = {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: ctrl ? ctrl.signal : undefined,
+          };
           const [userResp, reposResp] = await Promise.all([
-            fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}`, { headers: { Accept: 'application/vnd.github+json' } }),
-            fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}/repos?sort=updated&per_page=3`, { headers: { Accept: 'application/vnd.github+json' } }),
+            fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}`, fetchOpts),
+            fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}/repos?sort=updated&per_page=3`, fetchOpts),
           ]);
+          if (timeoutId) window.clearTimeout(timeoutId);
           if (!userResp.ok || !reposResp.ok) {
             throw new Error(`GitHub HTTP ${userResp.status}/${reposResp.status}`);
           }
@@ -7381,10 +7422,16 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (syncTag) syncTag.textContent = 'SYNC: OK';
           if (pingTag) pingTag.textContent = `PING: ${rtt}ms`;
         } catch {
+          if (timeoutId) window.clearTimeout(timeoutId);
           if (syncTag) syncTag.textContent = cached ? 'SYNC: CACHE' : 'SYNC: OFFLINE';
+          if (pillEl && labelEl) {
+            pillEl.classList.remove('is-cached', 'is-offline');
+            pillEl.classList.add(cached ? 'is-cached' : 'is-offline');
+            labelEl.textContent = cached ? 'CACHED' : 'OFFLINE';
+          }
           if (!cached) renderGitHubMatrix(null, [], 'offline');
         } finally {
-          if (syncBtn) window.setTimeout(() => syncBtn.classList.remove('is-syncing'), 450);
+          if (syncBtn) window.setTimeout(() => syncBtn.classList.remove('is-syncing'), 400);
         }
       };
 
@@ -8146,36 +8193,47 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           const hubYt = document.getElementById('hub-node-yt');
           const hubPf = document.getElementById('hub-node-pf');
 
-          if (scGh) scGh.hidden = !ghHandle;
+          const makeTagChips = (el, labels) => {
+            if (!el) return;
+            el.innerHTML = '';
+            labels.forEach((lbl) => {
+              const s = document.createElement('span');
+              s.className = 'social-chip';
+              s.textContent = lbl;
+              el.appendChild(s);
+            });
+          };
+          const makeEditBtn = (row, label) => {
+            if (!row) return;
+            row.innerHTML = '';
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'social-cta';
+            b.textContent = label;
+            b.addEventListener('click', () => openOnboarding(true, true));
+            row.appendChild(b);
+          };
+
+          // Always keep all 4 matrix cards visible so blank custom platforms show a clear "Not connected" state
+          if (scGh) scGh.hidden = false;
           if (hubGh) hubGh.hidden = !ghHandle;
-          GH_USER = ghHandle;
-          if (ghHandle) {
-            const ghLink = scGh ? scGh.querySelector('a.social-cta') : null;
-            if (ghLink) ghLink.href = `https://github.com/${encodeURIComponent(ghHandle)}`;
-            if (hubGh) {
-              hubGh.href = `https://github.com/${encodeURIComponent(ghHandle)}`;
-              const hLabel = document.getElementById('hub-gh-handle');
-              if (hLabel) hLabel.textContent = ghHandle;
-            }
-            loadGitHubMatrix(ghHandle);
-          } else {
-            const pillEl = document.getElementById('gh-live-pill');
-            const labelEl = document.getElementById('gh-live-label');
-            const updatedEl = document.getElementById('matrix-updated-at');
-            if (pillEl && labelEl) {
-              pillEl.classList.remove('is-cached');
-              pillEl.classList.add('is-offline');
-              labelEl.textContent = 'PERSONAL';
-            }
-            if (updatedEl) updatedEl.textContent = 'Add your GitHub handle in Edit Profile to sync live repos';
+          loadGitHubMatrix(ghHandle);
+          if (ghHandle && hubGh) {
+            hubGh.href = `https://github.com/${encodeURIComponent(ghHandle)}`;
+            const hLabel = document.getElementById('hub-gh-handle');
+            if (hLabel) hLabel.textContent = ghHandle;
           }
 
-          if (scIg) scIg.hidden = !isDemo && !igHandle;
+          if (scIg) scIg.hidden = false;
           if (hubIg) hubIg.hidden = !isDemo && !igHandle;
+          const igStatusLbl = document.getElementById('ig-status-label');
+          const igTags = document.getElementById('ig-tags');
+          const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
+          const igBtns = scIg ? scIg.querySelector('.social-btn-row') : null;
           if (isDemo) {
-            const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
+            if (igStatusLbl) igStatusLbl.textContent = 'ACTIVE LINK';
             if (igCopy) igCopy.textContent = '@pandey_brothers_53 & @anubhav.forsureee \u2014 Lifestyle, rides, brotherhood, and daily reels straight from Mumbai.';
-            const igBtns = scIg ? scIg.querySelector('.social-btn-row') : null;
+            makeTagChips(igTags, ['Reels', 'Travel', 'Mumbai']);
             if (igBtns) {
               igBtns.innerHTML = '';
               [
@@ -8205,17 +8263,14 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           } else if (igHandle) {
             const igUrl = `https://www.instagram.com/${encodeURIComponent(igHandle)}/`;
-            const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
+            if (igStatusLbl) igStatusLbl.textContent = 'ACTIVE LINK';
             if (igCopy) igCopy.textContent = `@${igHandle} \u2014 Connected Instagram profile.`;
-            const igBtns = scIg ? scIg.querySelector('.social-btn-row') : null;
+            makeTagChips(igTags, ['Instagram']);
             if (igBtns) {
               igBtns.innerHTML = '';
               const a = document.createElement('a');
               a.className = 'social-cta social-cta--ig';
-              a.href = igUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = `@${igHandle} \u2197`;
+              a.href = igUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = `@${igHandle} \u2197`;
               igBtns.appendChild(a);
             }
             const hubIgHandle = document.getElementById('hub-ig-handle');
@@ -8225,20 +8280,26 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
               hubIgLinks.innerHTML = '';
               const a = document.createElement('a');
               a.className = 'hub-sub-link';
-              a.href = igUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = `@${igHandle} \u2197`;
+              a.href = igUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = `@${igHandle} \u2197`;
               hubIgLinks.appendChild(a);
             }
+          } else {
+            if (igStatusLbl) igStatusLbl.textContent = 'NOT LINKED';
+            if (igCopy) igCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your Instagram.';
+            makeTagChips(igTags, []);
+            makeEditBtn(igBtns, 'Edit Profile to Link');
           }
 
-          if (scYt) scYt.hidden = !isDemo && !ytUrl;
+          if (scYt) scYt.hidden = false;
           if (hubYt) hubYt.hidden = !isDemo && !ytUrl;
+          const ytStatusLbl = document.getElementById('yt-status-label');
+          const ytTags = document.getElementById('yt-tags');
+          const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
+          const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;
           if (isDemo) {
-            const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
+            if (ytStatusLbl) ytStatusLbl.textContent = 'ACTIVE LINK';
             if (ytCopy) ytCopy.textContent = 'Anubhav pandey & PandeyJii Vloggers \u2014 Lifestyle, Travel & Fitness Vlogs, bikes, and tech builds.';
-            const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;
+            makeTagChips(ytTags, ['Lifestyle', 'Travel', 'Fitness Vlogs']);
             if (ytBtns) {
               ytBtns.innerHTML = '';
               [
@@ -8267,17 +8328,14 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
               });
             }
           } else if (ytUrl) {
-            const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
+            if (ytStatusLbl) ytStatusLbl.textContent = 'ACTIVE LINK';
             if (ytCopy) ytCopy.textContent = `${fullName}'s YouTube channel.`;
-            const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;
+            makeTagChips(ytTags, ['YouTube']);
             if (ytBtns) {
               ytBtns.innerHTML = '';
               const a = document.createElement('a');
               a.className = 'social-cta social-cta--yt';
-              a.href = ytUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = 'Open YouTube \u2197';
+              a.href = ytUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open YouTube \u2197';
               ytBtns.appendChild(a);
             }
             const hubYtHandle = document.getElementById('hub-yt-handle');
@@ -8287,26 +8345,50 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
               hubYtLinks.innerHTML = '';
               const a = document.createElement('a');
               a.className = 'hub-sub-link';
-              a.href = ytUrl;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = 'Channel \u2197';
+              a.href = ytUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Channel \u2197';
               hubYtLinks.appendChild(a);
             }
+          } else {
+            if (ytStatusLbl) ytStatusLbl.textContent = 'NOT LINKED';
+            if (ytCopy) ytCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your YouTube channel.';
+            makeTagChips(ytTags, []);
+            makeEditBtn(ytBtns, 'Edit Profile to Link');
           }
 
-          if (scPf) scPf.hidden = !pfUrl;
-          if (hubPf) hubPf.hidden = !pfUrl;
-          if (pfUrl) {
-            const pfBtn = scPf ? scPf.querySelector('a.social-cta') : null;
-            if (pfBtn) pfBtn.href = pfUrl;
+          if (scPf) scPf.hidden = false;
+          if (hubPf) hubPf.hidden = !isDemo && !pfUrl;
+          const pfStatusLbl = document.getElementById('pf-status-label');
+          const pfTags = document.getElementById('pf-tags');
+          const pfCopy = scPf ? scPf.querySelector('.social-copy') : null;
+          const pfBtns = scPf ? scPf.querySelector('.social-btn-row') : null;
+          if (isDemo || pfUrl) {
+            const targetPf = isDemo ? 'https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/' : pfUrl;
+            if (pfStatusLbl) pfStatusLbl.textContent = 'READY';
+            if (pfCopy) {
+              pfCopy.textContent = isDemo
+                ? 'Explore live Data Science projects, Jarvis AI assistant architecture, skills, and interactive showcase hosted on GitHub Pages.'
+                : `Live personal portfolio for ${fullName}.`;
+            }
+            makeTagChips(pfTags, isDemo ? ['Python', 'Data Science', 'Jarvis AI'] : ['Portfolio']);
+            if (pfBtns) {
+              pfBtns.innerHTML = '';
+              const a = document.createElement('a');
+              a.className = 'social-cta social-cta--pf';
+              a.href = targetPf; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Launch Portfolio \u2197';
+              pfBtns.appendChild(a);
+            }
             if (hubPf) {
-              hubPf.href = pfUrl;
+              hubPf.href = targetPf;
               const pfHandle = document.getElementById('hub-pf-handle');
               if (pfHandle) {
-                try { pfHandle.textContent = new URL(pfUrl).hostname; } catch { pfHandle.textContent = pfUrl; }
+                try { pfHandle.textContent = new URL(targetPf).hostname; } catch { pfHandle.textContent = targetPf; }
               }
             }
+          } else {
+            if (pfStatusLbl) pfStatusLbl.textContent = 'NOT LINKED';
+            if (pfCopy) pfCopy.textContent = 'Not connected \u2014 Click Edit Profile to link your portfolio website.';
+            makeTagChips(pfTags, []);
+            makeEditBtn(pfBtns, 'Edit Profile to Link');
           }
 
           if (shouldSpeak) {
@@ -8385,6 +8467,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         if (existingProfile) {
           applyActiveUserProfile(existingProfile, false);
         } else {
+          loadGitHubMatrix('');
+          const linkPromptBtn = document.getElementById('btn-gh-link-prompt');
+          if (linkPromptBtn) linkPromptBtn.addEventListener('click', () => openOnboarding(true, true));
           window.__jarvisActiveFirstName = 'boss';
           const checkUnlock = new MutationObserver(() => {
             if (!document.body.classList.contains('is-bio-locked') && document.body.classList.contains('is-ready')) {

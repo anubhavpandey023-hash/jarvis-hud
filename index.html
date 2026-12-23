@@ -3490,6 +3490,195 @@
       color: #9beeff;
       font-weight: 700;
     }
+
+    /* ---------- Multi-User Onboarding Wizard & Install Guide Modals ---------- */
+    .pill-btn--guide {
+      border-color: rgba(251, 191, 36, 0.55) !important;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(0, 180, 255, 0.14)) !important;
+      color: #fef08a !important;
+      box-shadow: 0 0 18px -6px rgba(251, 191, 36, 0.6);
+    }
+    .pill-btn--guide:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(0, 180, 255, 0.24)) !important;
+      color: #fff !important;
+    }
+    .pill-btn--user {
+      border-color: rgba(167, 139, 250, 0.5) !important;
+      background: rgba(139, 92, 246, 0.14) !important;
+      color: #ddd6fe !important;
+    }
+    .pill-btn--user:hover {
+      background: rgba(139, 92, 246, 0.3) !important;
+      color: #fff !important;
+    }
+
+    .onboard-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .onboard-choice {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px;
+      text-align: left;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 212, 255, 0.34);
+      background: linear-gradient(150deg, rgba(10, 22, 42, 0.9), rgba(5, 11, 24, 0.95));
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .onboard-choice:hover {
+      transform: translateY(-2px);
+      border-color: #00f0ff;
+      box-shadow: 0 0 26px -8px rgba(0, 224, 255, 0.65);
+    }
+    .onboard-choice strong {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #63dcff;
+    }
+    .onboard-choice span {
+      font-size: 0.78rem;
+      line-height: 1.48;
+      color: rgba(206, 226, 246, 0.82);
+    }
+    .onboard-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .onboard-form[hidden], .onboard-choices[hidden] { display: none; }
+    .onboard-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(178, 206, 232, 0.8);
+    }
+    .onboard-field--full { grid-column: 1 / -1; }
+    .onboard-input {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 180, 255, 0.32);
+      background: rgba(4, 9, 19, 0.92);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .onboard-input:focus { border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16); }
+    .onboard-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Install Guide Tabs & Code Copy Blocks */
+    .guide-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      background: rgba(4, 10, 22, 0.8);
+      align-self: flex-start;
+    }
+    .guide-tab {
+      padding: 7px 16px;
+      border-radius: 7px;
+      border: 0;
+      background: transparent;
+      color: rgba(196, 218, 240, 0.78);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .guide-tab.is-active {
+      background: rgba(0, 180, 255, 0.24);
+      color: #e8fbff;
+      box-shadow: 0 0 14px -4px rgba(0, 212, 255, 0.65);
+    }
+    .guide-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-pane[hidden] { display: none; }
+    .guide-step {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.24);
+      background: rgba(8, 16, 32, 0.82);
+    }
+    .guide-step-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #63dcff;
+    }
+    .guide-step p {
+      margin: 0;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: rgba(206, 226, 246, 0.84);
+    }
+    .code-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(46, 242, 165, 0.26);
+      background: rgba(3, 8, 16, 0.94);
+    }
+    .code-copy-row code,
+    .code-copy-row pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .copy-cmd-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(46, 242, 165, 0.48);
+      background: rgba(46, 242, 165, 0.12);
+      color: #82fbd0;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .copy-cmd-btn:hover { background: rgba(46, 242, 165, 0.28); color: #fff; }
+    @media (max-width: 680px) {
+      .onboard-choices, .onboard-form { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -3709,13 +3898,13 @@
         <div class="cmd-identity">
           <div class="cmd-name-row">
             <h1 class="cmd-name" id="cmd-header-name">ANUBHAV PANDEY</h1>
-            <span class="cmd-status-pill">
+            <span class="cmd-status-pill" id="cmd-status-pill">
               <span class="led led--ok" aria-hidden="true"></span>
-              ONLINE &bull; MUMBAI
+              <span id="cmd-status-text">ONLINE &bull; MUMBAI</span>
             </span>
           </div>
           <p class="cmd-bio" id="cmd-header-bio">2nd-year B.Sc. Data Science student (Mumbai University) building Jarvis AI, data workflows, and web experiences.</p>
-          <div class="cmd-tags">
+          <div class="cmd-tags" id="cmd-header-tags">
             <span class="cmd-tag-pill">B.Sc. Data Science</span>
             <span class="cmd-tag-pill">Developer</span>
             <span class="cmd-tag-pill">Creator</span>
@@ -3724,8 +3913,10 @@
       </div>
       <div class="cmd-header-actions">
         <div class="cmd-btn-row">
+          <button type="button" class="pill-btn pill-btn--guide" id="btn-install-guide-top">Install Guide</button>
           <button type="button" class="pill-btn pill-btn--social" id="btn-social-hub-top">Social Hub</button>
           <button type="button" class="pill-btn pill-btn--caps" id="btn-capabilities-top">Capabilities</button>
+          <button type="button" class="pill-btn pill-btn--user" id="btn-switch-user">Switch User / Edit Profile</button>
           <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
           <input type="file" id="boss-photo-input" accept="image/*" hidden />
           <button type="button" class="cmd-update-btn" id="btn-cmd-update-photo">Update Photo</button>
@@ -3870,6 +4061,7 @@
 
           <div class="core-controls">
             <button type="button" class="pill-btn pill-btn--primary" id="btn-replay">&#8635; Replay Greeting</button>
+            <button type="button" class="pill-btn pill-btn--guide" id="btn-install-guide">Install Guide</button>
             <button type="button" class="pill-btn pill-btn--social" id="btn-social-hub">Social Hub</button>
             <button type="button" class="pill-btn pill-btn--caps" id="btn-capabilities">Capabilities</button>
             <button type="button" class="pill-btn" id="btn-wake-mode" aria-pressed="false" title="Listen continuously for Hey Siri Jarvis / Hey Jarvis / Jarvis">Wake Mode: Off</button>
@@ -4026,7 +4218,7 @@
 
       <div class="social-grid">
         <!-- GitHub Live Card -->
-        <article class="social-card" aria-label="GitHub Live Activity">
+        <article class="social-card" id="sc-github" aria-label="GitHub Live Activity">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
@@ -4057,7 +4249,7 @@
         </article>
 
         <!-- Instagram Creator Card -->
-        <article class="social-card social-card--ig" aria-label="Instagram Creator Profile">
+        <article class="social-card social-card--ig" id="sc-instagram" aria-label="Instagram Creator Profile">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -4082,7 +4274,7 @@
         </article>
 
         <!-- YouTube Dual-Channel Card -->
-        <article class="social-card social-card--yt" aria-label="YouTube Channels">
+        <article class="social-card social-card--yt" id="sc-youtube" aria-label="YouTube Channels">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z"/></svg>
@@ -4108,7 +4300,7 @@
         </article>
 
         <!-- Portfolio Launch Card -->
-        <article class="social-card social-card--pf" aria-label="Portfolio Launch">
+        <article class="social-card social-card--pf" id="sc-portfolio" aria-label="Portfolio Launch">
           <div class="social-card-head">
             <span class="social-brand">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
@@ -4150,31 +4342,31 @@
         </div>
         <button type="button" class="caps-close-btn" id="hub-close-btn">Close</button>
       </div>
-      <div class="hub-nodes">
-        <a class="hub-node" href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer">
+      <div class="hub-nodes" id="hub-nodes-grid">
+        <a class="hub-node" id="hub-node-gh" href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer">
           <span class="hub-node-title">GitHub</span>
-          <span class="hub-node-handle">anubhavpandey023-hash</span>
+          <span class="hub-node-handle" id="hub-gh-handle">anubhavpandey023-hash</span>
           <span class="cmd-source-note">Repositories, Jarvis AI &amp; Open Source &#8599;</span>
         </a>
-        <div class="hub-node hub-node--ig">
+        <div class="hub-node hub-node--ig" id="hub-node-ig">
           <span class="hub-node-title" style="color:#f9a8d4;">Instagram</span>
-          <span class="hub-node-handle">@pandey_brothers_53 &amp; @anubhav.forsureee</span>
-          <div class="hub-node-sub-links">
+          <span class="hub-node-handle" id="hub-ig-handle">@pandey_brothers_53 &amp; @anubhav.forsureee</span>
+          <div class="hub-node-sub-links" id="hub-ig-links">
             <a class="hub-sub-link" href="https://www.instagram.com/pandey_brothers_53/" target="_blank" rel="noopener noreferrer">@pandey_brothers_53 &#8599;</a>
             <a class="hub-sub-link" href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer">@anubhav.forsureee &#8599;</a>
           </div>
         </div>
-        <div class="hub-node hub-node--yt">
+        <div class="hub-node hub-node--yt" id="hub-node-yt">
           <span class="hub-node-title" style="color:#ff8fa3;">YouTube</span>
-          <span class="hub-node-handle">Anubhav pandey &amp; PandeyJii Vloggers</span>
-          <div class="hub-node-sub-links">
+          <span class="hub-node-handle" id="hub-yt-handle">Anubhav pandey &amp; PandeyJii Vloggers</span>
+          <div class="hub-node-sub-links" id="hub-yt-links">
             <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=PandeyJii+Vloggers" target="_blank" rel="noopener noreferrer">PandeyJii Vloggers &#8599;</a>
             <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=Anubhav+pandey" target="_blank" rel="noopener noreferrer">Anubhav pandey &#8599;</a>
           </div>
         </div>
-        <a class="hub-node hub-node--pf" href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer">
+        <a class="hub-node hub-node--pf" id="hub-node-pf" href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer">
           <span class="hub-node-title" style="color:#82fbd0;">Portfolio</span>
-          <span class="hub-node-handle">anubhavpandey023-hash.github.io</span>
+          <span class="hub-node-handle" id="hub-pf-handle">anubhavpandey023-hash.github.io</span>
           <span class="cmd-source-note">Live Developer &amp; Data Science Showcase &#8599;</span>
         </a>
       </div>
@@ -4237,6 +4429,150 @@
             <button type="button" class="caps-try-btn" data-cap-action="cmd" data-cap-cmd="my links">Read My Links</button>
           </div>
         </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- First-Time Multi-User Onboarding Wizard -->
+  <dialog class="caps-dialog" id="user-onboarding-modal" aria-labelledby="onboard-title">
+    <div class="caps-shell">
+      <div class="caps-head">
+        <div>
+          <h2 class="caps-title" id="onboard-title">J.A.R.V.I.S. // Welcome Setup</h2>
+          <p class="caps-subtitle">Personalize your own HUD (stored strictly in this browser&rsquo;s localStorage) &middot; Designed by Anubhav Pandey.</p>
+        </div>
+        <button type="button" class="caps-close-btn" id="onboard-close-btn" hidden>Close</button>
+      </div>
+
+      <div class="onboard-choices" id="onboard-choices">
+        <button type="button" class="onboard-choice" id="onboard-pick-custom">
+          <strong>Set Up My Own HUD</strong>
+          <span>Enter your name, role, GitHub username, and optional socials to personalize your live Mark-IX command deck.</span>
+        </button>
+        <button type="button" class="onboard-choice" id="onboard-pick-demo">
+          <strong>Explore Creator Demo (Anubhav Pandey)</strong>
+          <span>Load the creator&rsquo;s full showcase profile immediately with live GitHub telemetry and social matrix links.</span>
+        </button>
+      </div>
+
+      <form class="onboard-form" id="onboard-form" hidden>
+        <label class="onboard-field">
+          <span>Full Name *</span>
+          <input type="text" class="onboard-input" id="ob-name" required maxlength="60" placeholder="e.g. Riya Sharma" />
+        </label>
+        <label class="onboard-field">
+          <span>Location (optional)</span>
+          <input type="text" class="onboard-input" id="ob-location" maxlength="40" placeholder="e.g. Mumbai" />
+        </label>
+        <label class="onboard-field onboard-field--full">
+          <span>Role / Tagline (comma-separated tags)</span>
+          <input type="text" class="onboard-input" id="ob-role" maxlength="100" placeholder="e.g. Data Science Student, Python Developer, Creator" />
+        </label>
+        <label class="onboard-field">
+          <span>GitHub Username (optional)</span>
+          <input type="text" class="onboard-input" id="ob-github" maxlength="50" placeholder="e.g. octocat" />
+        </label>
+        <label class="onboard-field">
+          <span>Instagram Handle (optional)</span>
+          <input type="text" class="onboard-input" id="ob-instagram" maxlength="50" placeholder="e.g. @yourhandle" />
+        </label>
+        <label class="onboard-field">
+          <span>YouTube URL (optional)</span>
+          <input type="url" class="onboard-input" id="ob-youtube" placeholder="https://youtube.com/@yourchannel" />
+        </label>
+        <label class="onboard-field">
+          <span>Portfolio URL (optional)</span>
+          <input type="url" class="onboard-input" id="ob-portfolio" placeholder="https://yoursite.com" />
+        </label>
+        <div class="onboard-actions">
+          <button type="button" class="pill-btn" id="ob-back-btn">Back</button>
+          <button type="button" class="pill-btn" id="ob-reset-demo-btn">Reset to Demo</button>
+          <button type="submit" class="pill-btn pill-btn--primary">Launch My HUD</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Interactive macOS & Windows Install Guide Modal -->
+  <dialog class="caps-dialog" id="install-guide-modal" aria-labelledby="guide-title">
+    <div class="caps-shell">
+      <div class="caps-head">
+        <div>
+          <h2 class="caps-title" id="guide-title">J.A.R.V.I.S. // Install Guide</h2>
+          <p class="caps-subtitle">2-minute plug-and-play setup for macOS &amp; Windows &middot; Zero hardcoded secrets.</p>
+        </div>
+        <button type="button" class="caps-close-btn" id="guide-close-btn">Close</button>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="Operating system">
+        <button type="button" class="guide-tab is-active" id="tab-macos" role="tab" aria-selected="true" data-os-tab="macos">macOS</button>
+        <button type="button" class="guide-tab" id="tab-windows" role="tab" aria-selected="false" data-os-tab="windows">Windows</button>
+      </div>
+
+      <div class="guide-pane" id="guide-pane-macos">
+        <div class="guide-step">
+          <span class="guide-step-title">Step 1 &mdash; Clone Repository</span>
+          <div class="code-copy-row">
+            <code>git clone https://github.com/anubhavpandey023-hash/jarvis-ai-mark-ix.git</code>
+            <button type="button" class="copy-cmd-btn" data-copy="git clone https://github.com/anubhavpandey023-hash/jarvis-ai-mark-ix.git">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 2 &mdash; Run One-Click macOS Launcher</span>
+          <p>Double-click <code>start_mac.command</code>, or run in Terminal inside the folder:</p>
+          <div class="code-copy-row">
+            <code>chmod +x start_mac.command &amp;&amp; ./start_mac.command</code>
+            <button type="button" class="copy-cmd-btn" data-copy="chmod +x start_mac.command && ./start_mac.command">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 3 &mdash; Add API Keys (.env)</span>
+          <p>Copy <code>.env.example</code> to <code>.env</code> and add your optional keys. Keys stay strictly local and are ignored by git.</p>
+          <div class="code-copy-row">
+            <pre>GEMINI_API_KEY=
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
+            <button type="button" class="copy-cmd-btn" data-copy="GEMINI_API_KEY=&#10;SPOTIFY_CLIENT_ID=&#10;SPOTIFY_CLIENT_SECRET=&#10;SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 4 &mdash; Connect Live Local Telemetry</span>
+          <p>Once Jarvis is running locally, <code>http://127.0.0.1:8765/api/stats</code> automatically feeds real-time CPU, RAM, and battery gauges to the red System Telemetry panel.</p>
+        </div>
+      </div>
+
+      <div class="guide-pane" id="guide-pane-windows" hidden>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 1 &mdash; Clone Repository</span>
+          <div class="code-copy-row">
+            <code>git clone https://github.com/anubhavpandey023-hash/jarvis-ai-mark-ix.git</code>
+            <button type="button" class="copy-cmd-btn" data-copy="git clone https://github.com/anubhavpandey023-hash/jarvis-ai-mark-ix.git">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 2 &mdash; Run One-Click Windows Launcher</span>
+          <p>Install Python 3.10+ (check &ldquo;Add Python to PATH&rdquo;), then double-click <code>start_windows.bat</code> inside the cloned folder.</p>
+          <div class="code-copy-row">
+            <code>start_windows.bat</code>
+            <button type="button" class="copy-cmd-btn" data-copy="start_windows.bat">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 3 &mdash; Add API Keys (.env)</span>
+          <p>Open the auto-created <code>.env</code> file and add your optional keys. Keys stay strictly local and are never committed.</p>
+          <div class="code-copy-row">
+            <pre>GEMINI_API_KEY=
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
+            <button type="button" class="copy-cmd-btn" data-copy="GEMINI_API_KEY=&#10;SPOTIFY_CLIENT_ID=&#10;SPOTIFY_CLIENT_SECRET=&#10;SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback">Copy</button>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-step-title">Step 4 &mdash; Connect Live Local Telemetry</span>
+          <p>Once running locally on Windows, <code>http://127.0.0.1:8765/api/stats</code> automatically streams live CPU, RAM, and battery gauges to the HUD.</p>
+        </div>
       </div>
     </div>
   </dialog>
@@ -4710,7 +5046,8 @@
 
       const buildGreeting = () => {
         const { dateStr, timeStr } = getDateTimeStrings();
-        return `Systems online. Welcome sir. Today is ${dateStr}, and the current time is ${timeStr}. What's your today's task?`;
+        const activeName = (window.__jarvisActiveFirstName || 'boss').trim();
+        return `Welcome, ${activeName}. All systems are online. Today is ${dateStr}, and the current time is ${timeStr}.`;
       };
 
       const setReadout = (tag, text, accentRed = false, pop = true) => {
@@ -5843,7 +6180,7 @@
       };
 
       const GH_CACHE_KEY = 'jarvis_gh_cache_v1';
-      const GH_USER = 'anubhavpandey023-hash';
+      let GH_USER = 'anubhavpandey023-hash';
       // Optional RSS-to-JSON URL for YouTube latest uploads (leave empty to avoid CORS errors)
       const YOUTUBE_RSS_JSON_URL = '';
 
@@ -6725,6 +7062,7 @@
       };
 
       const loadGitHubMatrix = async () => {
+        if (!GH_USER) return;
         const syncBtn = document.getElementById('btn-gh-sync');
         const syncTag = document.getElementById('matrix-sync-tag');
         const pingTag = document.getElementById('matrix-ping-tag');
@@ -7300,6 +7638,368 @@
 
         sampleTelemetry();
         window.setInterval(sampleTelemetry, 1800);
+      })();
+
+      /* ---------- 16. Multi-User Onboarding Wizard & Interactive Install Guide ---------- */
+      (() => {
+        const USER_PROFILE_KEY = 'jarvis_user_profile';
+        const DEFAULT_DEMO_PROFILE = {
+          mode: 'demo',
+          name: 'Anubhav Pandey',
+          location: 'Mumbai',
+          role: 'B.Sc. Data Science, Developer, Creator',
+          github: 'anubhavpandey023-hash',
+          instagram: 'pandey_brothers_53',
+          youtube: 'https://www.youtube.com/results?search_query=PandeyJii+Vloggers',
+          portfolio: 'https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/',
+        };
+
+        const onboardModal = document.getElementById('user-onboarding-modal');
+        const onboardChoices = document.getElementById('onboard-choices');
+        const onboardForm = document.getElementById('onboard-form');
+        const onboardCloseBtn = document.getElementById('onboard-close-btn');
+        const pickCustomBtn = document.getElementById('onboard-pick-custom');
+        const pickDemoBtn = document.getElementById('onboard-pick-demo');
+        const obBackBtn = document.getElementById('ob-back-btn');
+        const obResetDemoBtn = document.getElementById('ob-reset-demo-btn');
+        const switchUserBtn = document.getElementById('btn-switch-user');
+
+        const obName = document.getElementById('ob-name');
+        const obLocation = document.getElementById('ob-location');
+        const obRole = document.getElementById('ob-role');
+        const obGithub = document.getElementById('ob-github');
+        const obInstagram = document.getElementById('ob-instagram');
+        const obYoutube = document.getElementById('ob-youtube');
+        const obPortfolio = document.getElementById('ob-portfolio');
+
+        const safeUrl = (raw) => {
+          const val = String(raw || '').trim();
+          if (/^https?:\/\//i.test(val)) return val;
+          return '';
+        };
+
+        const getInitials = (name) => {
+          const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+          if (!parts.length) return 'JU';
+          if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        };
+
+        const loadStoredProfile = () => {
+          try {
+            const raw = localStorage.getItem(USER_PROFILE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' && parsed.name ? parsed : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const saveUserProfile = (profile) => {
+          try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile)); } catch {}
+        };
+
+        const applyActiveUserProfile = (profile, shouldSpeak = false) => {
+          const p = profile || DEFAULT_DEMO_PROFILE;
+          const isDemo = p.mode === 'demo' || p.github === 'anubhavpandey023-hash';
+          const fullName = String(p.name || 'User').trim();
+          const firstName = fullName.split(/\s+/)[0] || 'User';
+          const loc = String(p.location || (isDemo ? 'Mumbai' : 'Online')).trim().toUpperCase();
+          const tags = String(p.role || 'Developer, Creator').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 4);
+          const ghHandle = String(p.github || '').trim().replace(/^@/, '');
+          const igHandle = String(p.instagram || '').trim().replace(/^@/, '');
+          const ytUrl = safeUrl(p.youtube);
+          const pfUrl = safeUrl(p.portfolio);
+
+          window.__jarvisActiveFirstName = firstName;
+
+          const nameEl = document.getElementById('cmd-header-name');
+          const statusEl = document.getElementById('cmd-status-text');
+          const tagsEl = document.getElementById('cmd-header-tags');
+          const bioEl = document.getElementById('cmd-header-bio');
+          const fbEl = document.getElementById('cmd-header-avatar-fallback');
+
+          if (nameEl) nameEl.textContent = fullName.toUpperCase();
+          if (statusEl) statusEl.textContent = `ONLINE \u2022 ${loc}`;
+          if (fbEl) fbEl.textContent = getInitials(fullName);
+          if (tagsEl) {
+            tagsEl.innerHTML = '';
+            tags.forEach((tag) => {
+              const span = document.createElement('span');
+              span.className = 'cmd-tag-pill';
+              span.textContent = tag;
+              tagsEl.appendChild(span);
+            });
+          }
+          if (bioEl && !isDemo) {
+            bioEl.textContent = `${fullName} \u2014 ${tags.join(' \u00b7 ')}. Personalized local Mark-IX Command Deck.`;
+          }
+
+          // Update Social Matrix & Social Hub visibility dynamically
+          const scGh = document.getElementById('sc-github');
+          const scIg = document.getElementById('sc-instagram');
+          const scYt = document.getElementById('sc-youtube');
+          const scPf = document.getElementById('sc-portfolio');
+          const hubGh = document.getElementById('hub-node-gh');
+          const hubIg = document.getElementById('hub-node-ig');
+          const hubYt = document.getElementById('hub-node-yt');
+          const hubPf = document.getElementById('hub-node-pf');
+
+          if (scGh) scGh.hidden = !ghHandle;
+          if (hubGh) hubGh.hidden = !ghHandle;
+          if (ghHandle) {
+            GH_USER = ghHandle;
+            const ghLink = scGh ? scGh.querySelector('a.social-cta') : null;
+            if (ghLink) ghLink.href = `https://github.com/${encodeURIComponent(ghHandle)}`;
+            if (hubGh) {
+              hubGh.href = `https://github.com/${encodeURIComponent(ghHandle)}`;
+              const hLabel = document.getElementById('hub-gh-handle');
+              if (hLabel) hLabel.textContent = ghHandle;
+            }
+            loadGitHubMatrix();
+          }
+
+          if (scIg) scIg.hidden = !igHandle;
+          if (hubIg) hubIg.hidden = !igHandle;
+          if (igHandle && !isDemo) {
+            const igUrl = `https://www.instagram.com/${encodeURIComponent(igHandle)}/`;
+            const igCopy = scIg ? scIg.querySelector('.social-copy') : null;
+            if (igCopy) igCopy.textContent = `@${igHandle} \u2014 Connected Instagram profile.`;
+            const igBtns = scIg ? scIg.querySelector('.social-btn-row') : null;
+            if (igBtns) {
+              igBtns.innerHTML = '';
+              const a = document.createElement('a');
+              a.className = 'social-cta social-cta--ig';
+              a.href = igUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = `@${igHandle} \u2197`;
+              igBtns.appendChild(a);
+            }
+            const hubIgHandle = document.getElementById('hub-ig-handle');
+            const hubIgLinks = document.getElementById('hub-ig-links');
+            if (hubIgHandle) hubIgHandle.textContent = `@${igHandle}`;
+            if (hubIgLinks) {
+              hubIgLinks.innerHTML = '';
+              const a = document.createElement('a');
+              a.className = 'hub-sub-link';
+              a.href = igUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = `@${igHandle} \u2197`;
+              hubIgLinks.appendChild(a);
+            }
+          }
+
+          if (scYt) scYt.hidden = !ytUrl;
+          if (hubYt) hubYt.hidden = !ytUrl;
+          if (ytUrl && !isDemo) {
+            const ytCopy = scYt ? scYt.querySelector('.social-copy') : null;
+            if (ytCopy) ytCopy.textContent = `${fullName}'s YouTube channel.`;
+            const ytBtns = scYt ? scYt.querySelector('.social-btn-row') : null;
+            if (ytBtns) {
+              ytBtns.innerHTML = '';
+              const a = document.createElement('a');
+              a.className = 'social-cta social-cta--yt';
+              a.href = ytUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = 'Open YouTube \u2197';
+              ytBtns.appendChild(a);
+            }
+            const hubYtHandle = document.getElementById('hub-yt-handle');
+            const hubYtLinks = document.getElementById('hub-yt-links');
+            if (hubYtHandle) hubYtHandle.textContent = fullName;
+            if (hubYtLinks) {
+              hubYtLinks.innerHTML = '';
+              const a = document.createElement('a');
+              a.className = 'hub-sub-link';
+              a.href = ytUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = 'Channel \u2197';
+              hubYtLinks.appendChild(a);
+            }
+          }
+
+          if (scPf) scPf.hidden = !pfUrl;
+          if (hubPf) hubPf.hidden = !pfUrl;
+          if (pfUrl) {
+            const pfBtn = scPf ? scPf.querySelector('a.social-cta') : null;
+            if (pfBtn) pfBtn.href = pfUrl;
+            if (hubPf) {
+              hubPf.href = pfUrl;
+              const pfHandle = document.getElementById('hub-pf-handle');
+              if (pfHandle) {
+                try { pfHandle.textContent = new URL(pfUrl).hostname; } catch { pfHandle.textContent = pfUrl; }
+              }
+            }
+          }
+
+          if (shouldSpeak) {
+            speakText(`Welcome, ${firstName}. All systems are online.`, { tag: 'SYS', force: true });
+          }
+        };
+
+        const openOnboarding = (showForm = false, allowClose = false) => {
+          if (!onboardModal) return;
+          if (onboardCloseBtn) onboardCloseBtn.hidden = !allowClose;
+          if (onboardChoices) onboardChoices.hidden = showForm;
+          if (onboardForm) onboardForm.hidden = !showForm;
+          if (showForm) {
+            const cur = loadStoredProfile() || {};
+            if (obName) obName.value = cur.mode === 'custom' ? (cur.name || '') : '';
+            if (obLocation) obLocation.value = cur.mode === 'custom' ? (cur.location || '') : '';
+            if (obRole) obRole.value = cur.mode === 'custom' ? (cur.role || '') : '';
+            if (obGithub) obGithub.value = cur.mode === 'custom' ? (cur.github || '') : '';
+            if (obInstagram) obInstagram.value = cur.mode === 'custom' ? (cur.instagram || '') : '';
+            if (obYoutube) obYoutube.value = cur.mode === 'custom' ? (cur.youtube || '') : '';
+            if (obPortfolio) obPortfolio.value = cur.mode === 'custom' ? (cur.portfolio || '') : '';
+          }
+          if (!onboardModal.open && typeof onboardModal.showModal === 'function') {
+            onboardModal.showModal();
+          }
+        };
+
+        const closeOnboarding = () => {
+          if (onboardModal && onboardModal.open && typeof onboardModal.close === 'function') {
+            onboardModal.close();
+          }
+        };
+
+        if (pickCustomBtn) pickCustomBtn.addEventListener('click', () => {
+          onboardChoices.hidden = true;
+          onboardForm.hidden = false;
+          if (obName) obName.focus();
+        });
+        if (obBackBtn) obBackBtn.addEventListener('click', () => {
+          onboardForm.hidden = true;
+          onboardChoices.hidden = false;
+        });
+        if (pickDemoBtn) pickDemoBtn.addEventListener('click', () => {
+          saveUserProfile(DEFAULT_DEMO_PROFILE);
+          applyActiveUserProfile(DEFAULT_DEMO_PROFILE, true);
+          closeOnboarding();
+        });
+        if (obResetDemoBtn) obResetDemoBtn.addEventListener('click', () => {
+          saveUserProfile(DEFAULT_DEMO_PROFILE);
+          applyActiveUserProfile(DEFAULT_DEMO_PROFILE, true);
+          closeOnboarding();
+        });
+        if (onboardCloseBtn) onboardCloseBtn.addEventListener('click', closeOnboarding);
+        if (switchUserBtn) switchUserBtn.addEventListener('click', () => openOnboarding(false, true));
+        if (onboardForm) {
+          onboardForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const profile = {
+              mode: 'custom',
+              name: String(obName.value || '').trim() || 'User',
+              location: String(obLocation.value || '').trim(),
+              role: String(obRole.value || '').trim() || 'Developer, Creator',
+              github: String(obGithub.value || '').trim().replace(/^@/, ''),
+              instagram: String(obInstagram.value || '').trim().replace(/^@/, ''),
+              youtube: String(obYoutube.value || '').trim(),
+              portfolio: String(obPortfolio.value || '').trim(),
+            };
+            saveUserProfile(profile);
+            applyActiveUserProfile(profile, true);
+            closeOnboarding();
+          });
+        }
+
+        // Apply stored profile immediately on load; prompt onboarding after unlock if none saved
+        const existingProfile = loadStoredProfile();
+        if (existingProfile) {
+          applyActiveUserProfile(existingProfile, false);
+        } else {
+          window.__jarvisActiveFirstName = 'boss';
+          const checkUnlock = new MutationObserver(() => {
+            if (!document.body.classList.contains('is-bio-locked') && document.body.classList.contains('is-ready')) {
+              checkUnlock.disconnect();
+              if (!loadStoredProfile()) {
+                window.setTimeout(() => openOnboarding(false, true), 450);
+              }
+            }
+          });
+          checkUnlock.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        // Interactive macOS & Windows Install Guide Modal
+        const guideModal = document.getElementById('install-guide-modal');
+        const guideBtn = document.getElementById('btn-install-guide');
+        const guideTopBtn = document.getElementById('btn-install-guide-top');
+        const guideCloseBtn = document.getElementById('guide-close-btn');
+        const macTab = document.getElementById('tab-macos');
+        const winTab = document.getElementById('tab-windows');
+        const macPane = document.getElementById('guide-pane-macos');
+        const winPane = document.getElementById('guide-pane-windows');
+        const GUIDE_INTRO = 'Here is how to install Jarvis Mark Nine on macOS or Windows. Clone the repository, run the launcher script, and add your keys to the dot env file.';
+
+        const stopGuideSpeech = () => {
+          try { synth?.cancel(); } catch {}
+          setSpeakingVisual(false);
+        };
+
+        const speakGuideIntro = () => {
+          if (isMuted || !synth) return;
+          try {
+            synth.cancel();
+            const utter = new SpeechSynthesisUtterance(GUIDE_INTRO);
+            const voice = pickVoice();
+            if (voice) utter.voice = voice;
+            utter.lang = (voice && voice.lang) || 'en-GB';
+            utter.rate = 0.98;
+            utter.pitch = 0.92;
+            utter.onstart = () => setSpeakingVisual(true);
+            utter.onend = () => setSpeakingVisual(false);
+            utter.onerror = () => setSpeakingVisual(false);
+            synth.speak(utter);
+          } catch {}
+        };
+
+        const setOsTab = (os) => {
+          const isMac = os === 'macos';
+          if (macTab) { macTab.classList.toggle('is-active', isMac); macTab.setAttribute('aria-selected', String(isMac)); }
+          if (winTab) { winTab.classList.toggle('is-active', !isMac); winTab.setAttribute('aria-selected', String(!isMac)); }
+          if (macPane) macPane.hidden = !isMac;
+          if (winPane) winPane.hidden = isMac;
+        };
+
+        const openGuide = () => {
+          if (!guideModal) return;
+          if (!guideModal.open && typeof guideModal.showModal === 'function') guideModal.showModal();
+          speakGuideIntro();
+        };
+        const closeGuide = () => {
+          stopGuideSpeech();
+          if (guideModal && guideModal.open && typeof guideModal.close === 'function') guideModal.close();
+        };
+
+        if (macTab) macTab.addEventListener('click', () => setOsTab('macos'));
+        if (winTab) winTab.addEventListener('click', () => setOsTab('windows'));
+        if (guideBtn) guideBtn.addEventListener('click', openGuide);
+        if (guideTopBtn) guideTopBtn.addEventListener('click', openGuide);
+        if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+        if (guideModal) {
+          guideModal.addEventListener('cancel', stopGuideSpeech);
+          guideModal.addEventListener('close', stopGuideSpeech);
+          guideModal.addEventListener('click', (e) => { if (e.target === guideModal) closeGuide(); });
+          guideModal.querySelectorAll('.copy-cmd-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const text = btn.dataset.copy || '';
+              if (!text) return;
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  await navigator.clipboard.writeText(text);
+                }
+              } catch {}
+              const orig = btn.textContent;
+              btn.textContent = 'Copied!';
+              window.setTimeout(() => { btn.textContent = orig; }, 1400);
+            });
+          });
+        }
       })();
 
       /* ---------- 10. Optional Live Backend State Sync (via hud_server.py /state.json) ---------- */

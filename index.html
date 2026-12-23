@@ -3740,10 +3740,27 @@
       <p class="bio-status" id="bio-status">Face recognition ready</p>
       <div class="bio-timer" id="bio-timer" hidden>05:00</div>
 
-      <!-- Shown cleanly to first-time / unenrolled public visitors (never blocks them!) -->
+      <!-- Shown cleanly to first-time / unenrolled public visitors (Guided Setup — never blocks!) -->
       <div class="bio-welcome-actions" id="bio-welcome-actions" hidden>
-        <button type="button" class="bio-btn-enter" id="bio-enter-setup-btn">Enter &amp; Set Up My HUD</button>
-        <button type="button" class="bio-btn-action" id="bio-enroll-own-btn">Enroll My Own Face / PIN</button>
+        <div id="guided-step-name" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <input
+            type="text"
+            class="bio-pass-input"
+            id="guided-name-input"
+            placeholder="Enter your first or full name..."
+            maxlength="60"
+            autocomplete="name"
+            aria-label="Your name"
+          />
+          <button type="button" class="bio-btn-enter" id="guided-name-next">Continue</button>
+          <button type="button" class="bio-reset-link" id="guided-voice-prompt-btn" style="align-self:center;">Speak Setup Instructions</button>
+        </div>
+        <div id="guided-step-face" hidden style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <button type="button" class="bio-btn-action" id="guided-capture-face-btn">Capture Face Scan</button>
+          <button type="button" class="bio-pass-toggle" id="guided-skip-face-btn">Skip (Continue Without Lock)</button>
+        </div>
+        <button type="button" class="bio-pass-toggle" id="bio-enter-setup-btn">Enter &amp; Set Up My HUD</button>
+        <button type="button" class="bio-reset-link" id="bio-enroll-own-btn" style="align-self:center;">Enroll My Own Face / PIN</button>
       </div>
 
       <button type="button" class="bio-btn-action" id="bio-action-btn">ENROLL FACE</button>
@@ -4725,6 +4742,28 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
       const SILENT_FALLBACK_REPLY = "I'm right here, boss. All core systems are online \u2014 could you repeat that command?";
 
+      const getActiveFirstName = () => {
+        if (window.__jarvisActiveFirstName && String(window.__jarvisActiveFirstName).trim()) {
+          return String(window.__jarvisActiveFirstName).trim();
+        }
+        try {
+          const raw = localStorage.getItem('jarvis_user_profile');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.name) {
+              const first = String(p.name).trim().split(/\s+/)[0];
+              if (first) return first;
+            }
+          }
+        } catch {}
+        return 'boss';
+      };
+
+      const getCreatorIdentityReply = () => {
+        const fname = getActiveFirstName();
+        return `I was designed and built by Anubhav Pandey. I was built to act as a fast, hands-free personal command center across macOS and Windows \u2014 capable of voice control and dictation, mood-based Spotify playback, live CPU and RAM telemetry, productivity tasks and notes, biometric face scan security, and real-time GitHub social tracking. It is great to have you here, ${fname}!`;
+      };
+
       const answerJarvisProfileQuery = (rawLower) => {
         const lower = (rawLower || '').trim().toLowerCase();
         if (/(?:review\s+in\s+front\s+of\s+everyone|showtime|demo\s+time|introduce\s+yourself\s+to\s+everyone|say\s+hi\s+to\s+everyone|sabke\s+samne|present\s+yourself)/.test(lower)) {
@@ -4734,7 +4773,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           };
         }
         if (/\b(?:who\s+(?:created|built|made|designed|developed|programmed)\s+you|who(?:'s|\s+is)\s+your\s+(?:boss|creator)|kisne\s+banaya)\b/.test(lower)) {
-          return { tag: 'ID', text: 'I was designed by Anubhav Pandey.' };
+          return { tag: 'ID', text: getCreatorIdentityReply() };
         }
         if (/(?:what\s+can\s+you\s+do|your\s+capabilities|your\s+powers|show\s+capabilities|kya\s+kar\s+sakte\s+ho)/.test(lower)) {
           return {
@@ -5613,13 +5652,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       };
 
       const buildBrowserSystemPrompt = () => (
-        `You are Jarvis AI, Anubhav Pandey's personal macOS & mobile voice assistant (Iron Man JARVIS style). ` +
+        `You are Jarvis AI Mark Nine, a fast cross-platform (macOS & Windows) personal command center (Iron Man JARVIS style). ` +
         `Respond in 1 to 3 concise plain-text spoken sentences (no markdown, asterisks, or emojis). ` +
-        `If asked who created you, built you, made you, designed you, kisne banaya, or who your boss is, reply exactly: "I was designed by Anubhav Pandey." ` +
-        `User profile: ${JARVIS_PROFILE.name}, age ${JARVIS_PROFILE.age}, ${JARVIS_PROFILE.education}, living in ${JARVIS_PROFILE.location}. ` +
-        `Role: ${JARVIS_PROFILE.role} Skills: ${JARVIS_PROFILE.technicalSkills.join(', ')}. ` +
-        `Learning: ${JARVIS_PROFILE.learning.join(', ')}. ` +
-        `Devices: ${JARVIS_PROFILE.gear.devices.join(', ')}. Bikes: ${JARVIS_PROFILE.gear.bikes.join(', ')}. ` +
+        `If asked who created you, built you, made you, designed you, kisne banaya, or who your boss is, reply exactly: "${getCreatorIdentityReply()}" ` +
+        `Active user first name: ${getActiveFirstName()}. ` +
+        `Creator profile: ${JARVIS_PROFILE.name}, ${JARVIS_PROFILE.education}, ${JARVIS_PROFILE.location}. ` +
+        `Skills: ${JARVIS_PROFILE.technicalSkills.join(', ')}. ` +
         `Projects: ${JARVIS_PROFILE.projects.join(', ')}.`
       );
 
@@ -6445,25 +6483,38 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         img.src = dataUrl;
       });
 
-      const speakWelcomeBoss = () => {
-        if (!synth) return;
+      let pendingEnrolledFaceBoot = false;
+
+      const speakDirectVoice = (message) => {
+        if (isMuted || !synth || !message) return;
         try {
           synth.cancel();
-          const utter = new SpeechSynthesisUtterance('Welcome, boss.');
+          const utter = new SpeechSynthesisUtterance(message);
           const voice = pickVoice();
           if (voice) utter.voice = voice;
           utter.lang = (voice && voice.lang) || 'en-GB';
-          utter.rate = 0.96;
-          utter.pitch = 0.9;
+          utter.rate = 0.97;
+          utter.pitch = 0.92;
           synth.speak(utter);
         } catch {}
       };
 
-      const JBS_LINES = [
-        { text: '> BIOMETRIC FACE MATCH [OK]', cls: 'is-ok' },
-        { text: '> POWER GRID: ONLINE', cls: 'is-ok' },
-        { text: '> WELCOME, BOSS.', cls: 'is-final' },
-      ];
+      const speakWelcomeBoss = () => {
+        const fname = getActiveFirstName();
+        const text = pendingEnrolledFaceBoot
+          ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
+          : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`;
+        speakDirectVoice(text);
+      };
+
+      const getBootLines = () => {
+        const fname = getActiveFirstName();
+        return [
+          { text: pendingEnrolledFaceBoot ? '> BIOMETRIC FACE ENROLLED [OK]' : '> BIOMETRIC ACCESS VERIFIED [OK]', cls: 'is-ok' },
+          { text: '> POWER GRID: ONLINE', cls: 'is-ok' },
+          { text: `> WELCOME, ${fname.toUpperCase()}.`, cls: 'is-final' },
+        ];
+      };
 
       const runTechnicalBootSequence = () => {
         if (bootOverlay) bootOverlay.classList.add('is-done');
@@ -6472,6 +6523,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         const flashEl = document.getElementById('jbs-flash');
         const photoImg = document.getElementById('jbs-photo-img');
         const photoFallback = document.getElementById('jbs-photo-fallback');
+        const tagEl = seqEl ? seqEl.querySelector('.jbs-tag') : null;
+        const fname = getActiveFirstName();
+        const finalGreeting = pendingEnrolledFaceBoot
+          ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
+          : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`;
+        if (tagEl) tagEl.textContent = `WELCOME, ${fname.toUpperCase()}`;
 
         if (photoImg) {
           const src = getBossPhotoSrc();
@@ -6499,10 +6556,11 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (seqEl) seqEl.remove();
           if (flashEl) flashEl.remove();
           hasSpoken = true;
-          setReadout('BOOT', 'Welcome, boss. All systems online.');
+          pendingEnrolledFaceBoot = false;
+          setReadout('BOOT', finalGreeting);
           if (typeof window.__jarvisCipherDecode === 'function') {
             window.__jarvisCipherDecode(document.getElementById('core-status-text'), 'JARVIS ONLINE', 720);
-            window.__jarvisCipherDecode(document.getElementById('core-subtitle'), 'Welcome, boss. All systems online.', 900);
+            window.__jarvisCipherDecode(document.getElementById('core-subtitle'), finalGreeting, 900);
           }
         };
 
@@ -6527,7 +6585,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         // Phase 2 (0.9s-2.1s): Telemetry lines typing in
         window.setTimeout(() => {
           termEl.classList.add('is-visible');
-          JBS_LINES.forEach((entry, idx) => {
+          getBootLines().forEach((entry, idx) => {
             window.setTimeout(() => {
               const row = document.createElement('div');
               row.className = `jbs-line${entry.cls ? ` ${entry.cls}` : ''}`;
@@ -6687,7 +6745,9 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             } catch {}
             stopCamera();
             applyHudAvatarPhoto();
-            unlockHud('FACE ENROLLED \u2022 WELCOME, BOSS');
+            pendingEnrolledFaceBoot = true;
+            const fname = getActiveFirstName();
+            unlockHud(`FACE ENROLLED \u2022 WELCOME, ${fname.toUpperCase()}`);
             return;
           }
 
@@ -6989,11 +7049,88 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           otpPanelEl.hidden = true;
           bioForgotBtn.hidden = true;
           bioResetBtn.hidden = true;
-          if (bioTitleEl) bioTitleEl.textContent = 'J.A.R.V.I.S. // MK-IX ACCESS';
+          const stepName = document.getElementById('guided-step-name');
+          const stepFace = document.getElementById('guided-step-face');
+          if (stepName) stepName.hidden = false;
+          if (stepFace) stepFace.hidden = true;
+          if (bioTitleEl) bioTitleEl.textContent = 'J.A.R.V.I.S. // GUIDED SETUP';
           bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'No personal lock enrolled in this browser';
-          bioSubnoteEl.textContent = 'Public edition \u2022 Your Face Scan & PIN stay strictly local. Designed by Anubhav Pandey.';
+          bioStatusEl.textContent = 'What is your name? Let\u2019s personalize your HUD.';
+          bioSubnoteEl.textContent = 'Public edition \u2022 Your Name, Face Scan & PIN stay strictly local. Designed by Anubhav Pandey.';
+          speakDirectVoice('Hello! I am Jarvis Mark Nine. Before we begin, what is your name? Please enter your name so I can personalize your HUD.');
         };
+
+        // Guided 2-Step Name -> Optional Face Enroll Flow
+        const guidedStepName = document.getElementById('guided-step-name');
+        const guidedStepFace = document.getElementById('guided-step-face');
+        const guidedNameInput = document.getElementById('guided-name-input');
+        const guidedNameNext = document.getElementById('guided-name-next');
+        const guidedVoicePromptBtn = document.getElementById('guided-voice-prompt-btn');
+        const guidedCaptureFaceBtn = document.getElementById('guided-capture-face-btn');
+        const guidedSkipFaceBtn = document.getElementById('guided-skip-face-btn');
+
+        const saveGuidedName = () => {
+          const rawName = String(guidedNameInput ? guidedNameInput.value : '').trim();
+          const fullName = rawName || 'Boss';
+          const firstName = fullName.split(/\s+/)[0] || 'boss';
+          window.__jarvisActiveFirstName = firstName;
+          try {
+            const existingRaw = localStorage.getItem('jarvis_user_profile');
+            const existing = existingRaw ? JSON.parse(existingRaw) : null;
+            const nextProfile = existing && typeof existing === 'object'
+              ? { ...existing, name: fullName }
+              : {
+                  mode: 'custom',
+                  name: fullName,
+                  location: '',
+                  role: 'Developer, Creator',
+                  github: '',
+                  instagram: '',
+                  youtube: '',
+                  portfolio: '',
+                };
+            localStorage.setItem('jarvis_user_profile', JSON.stringify(nextProfile));
+          } catch {}
+          const nameHeader = document.getElementById('cmd-header-name');
+          if (nameHeader) nameHeader.textContent = fullName.toUpperCase();
+          return firstName;
+        };
+
+        if (guidedVoicePromptBtn) {
+          guidedVoicePromptBtn.addEventListener('click', () => {
+            speakDirectVoice('Hello! I am Jarvis Mark Nine. Before we begin, what is your name? Please enter your name so I can personalize your HUD.');
+          });
+        }
+        if (guidedNameNext) {
+          guidedNameNext.addEventListener('click', () => {
+            const firstName = saveGuidedName();
+            if (guidedStepName) guidedStepName.hidden = true;
+            if (guidedStepFace) guidedStepFace.hidden = false;
+            bioStatusEl.className = 'bio-status is-success';
+            bioStatusEl.textContent = `Hi ${firstName}! Look at your camera & click Capture Face Scan — or Skip.`;
+            speakDirectVoice(`Now let's enroll your face for biometric access, ${firstName}. Look straight at your camera with good lighting and click Capture Face Scan \u2014 or click Skip to continue without a lock.`);
+          });
+        }
+        if (guidedNameInput) {
+          guidedNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (guidedNameNext) guidedNameNext.click();
+            }
+          });
+        }
+        if (guidedCaptureFaceBtn) {
+          guidedCaptureFaceBtn.addEventListener('click', () => {
+            runFaceFlow();
+          });
+        }
+        if (guidedSkipFaceBtn) {
+          guidedSkipFaceBtn.addEventListener('click', () => {
+            const fname = getActiveFirstName();
+            pendingEnrolledFaceBoot = false;
+            unlockHud(`WELCOME, ${fname.toUpperCase()}`);
+          });
+        }
 
         if (bioEnterSetupBtn) {
           bioEnterSetupBtn.addEventListener('click', () => {
@@ -7511,7 +7648,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (isMuted || !synth) return;
           try {
             synth.cancel();
-            const utter = new SpeechSynthesisUtterance(CAPS_INTRO);
+            const utter = new SpeechSynthesisUtterance(getCreatorIdentityReply());
             const voice = pickVoice();
             if (voice) utter.voice = voice;
             utter.lang = (voice && voice.lang) || 'en-GB';

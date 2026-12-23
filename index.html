@@ -4477,6 +4477,10 @@
         </button>
       </div>
 
+      <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="bio-reset-link" id="btn-save-owner-face" title="Locally enroll Anubhav's owner face for auto-login (never uploaded or committed)">Save My Face (Owner)</button>
+      </div>
+
       <form class="onboard-form" id="onboard-form" hidden>
         <label class="onboard-field">
           <span>Full Name *</span>
@@ -4921,9 +4925,11 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
       const getProfileScopeSuffix = () => {
         try {
+          if (localStorage.getItem('jarvis_active_session') === 'owner') return 'owner';
           const raw = localStorage.getItem('jarvis_user_profile');
           if (raw) {
             const p = JSON.parse(raw);
+            if (p && p.mode === 'owner') return 'owner';
             if (p && p.mode === 'demo') return 'demo';
             if (p && p.name) {
               const slug = String(p.name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24);
@@ -4931,7 +4937,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             }
           }
         } catch {}
-        return 'demo';
+        return 'new';
       };
 
       const getActiveTasksKey = () => `${TASKS_KEY}_${getProfileScopeSuffix()}`;
@@ -6149,6 +6155,10 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       /* ---------- 11. Face Recognition HUD Scanner + Lights-On Boot + Email OTP Reset ---------- */
       const FACE_REF_KEY = 'jarvis_face_ref';
       const FACE_SIG_KEY = 'jarvis_face_sig';
+      const OWNER_FACE_REF_KEY = 'jarvis_owner_face_ref';
+      const OWNER_FACE_SIG_KEY = 'jarvis_owner_face_sig';
+      const OWNER_SESSION_REMEMBER_KEY = 'jarvis_owner_session_remember';
+      const ACTIVE_SESSION_KEY = 'jarvis_active_session';
       const BOSS_PHOTO_KEY = 'jarvis_boss_photo';
       const WEBAUTHN_ID_KEY = 'jarvis_webauthn_id';
       const WEBAUTHN_LOCK_KEY = 'jarvis_webauthn_lock_until';
@@ -6500,6 +6510,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
       });
 
       let pendingEnrolledFaceBoot = false;
+      let pendingOwnerAutoBoot = false;
 
       const speakDirectVoice = (message) => {
         if (isMuted || !synth || !message) return;
@@ -6517,14 +6528,23 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
       const speakWelcomeBoss = () => {
         const fname = getActiveFirstName();
-        const text = pendingEnrolledFaceBoot
-          ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
-          : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`;
+        const text = pendingOwnerAutoBoot
+          ? 'Welcome back, boss. All personal systems are online.'
+          : (pendingEnrolledFaceBoot
+              ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
+              : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`);
         speakDirectVoice(text);
       };
 
       const getBootLines = () => {
         const fname = getActiveFirstName();
+        if (pendingOwnerAutoBoot) {
+          return [
+            { text: '> OWNER BIOMETRIC VERIFIED [OK]', cls: 'is-ok' },
+            { text: '> PERSONAL SYSTEMS: ONLINE', cls: 'is-ok' },
+            { text: '> WELCOME BACK, BOSS.', cls: 'is-final' },
+          ];
+        }
         return [
           { text: pendingEnrolledFaceBoot ? '> BIOMETRIC FACE ENROLLED [OK]' : '> BIOMETRIC ACCESS VERIFIED [OK]', cls: 'is-ok' },
           { text: '> POWER GRID: ONLINE', cls: 'is-ok' },
@@ -6541,10 +6561,12 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         const photoFallback = document.getElementById('jbs-photo-fallback');
         const tagEl = seqEl ? seqEl.querySelector('.jbs-tag') : null;
         const fname = getActiveFirstName();
-        const finalGreeting = pendingEnrolledFaceBoot
-          ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
-          : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`;
-        if (tagEl) tagEl.textContent = `WELCOME, ${fname.toUpperCase()}`;
+        const finalGreeting = pendingOwnerAutoBoot
+          ? 'Welcome back, boss. All personal systems are online.'
+          : (pendingEnrolledFaceBoot
+              ? `Face enrollment complete. Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`
+              : `Welcome, ${fname}. Your personal Mark Nine Command Deck is online and ready.`);
+        if (tagEl) tagEl.textContent = pendingOwnerAutoBoot ? 'WELCOME BACK, BOSS' : `WELCOME, ${fname.toUpperCase()}`;
 
         if (photoImg) {
           const src = getBossPhotoSrc();
@@ -6570,6 +6592,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           if (flashEl) flashEl.remove();
           hasSpoken = true;
           pendingEnrolledFaceBoot = false;
+          pendingOwnerAutoBoot = false;
           setReadout('BOOT', finalGreeting);
           if (typeof window.__jarvisCipherDecode === 'function') {
             window.__jarvisCipherDecode(document.getElementById('core-status-text'), 'JARVIS ONLINE', 720);
@@ -7165,18 +7188,136 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
             window.location.reload();
           });
         }
+        const getSavedOwnerFaceRef = () => {
+          try { return (localStorage.getItem(OWNER_FACE_REF_KEY) || '').trim(); } catch { return ''; }
+        };
+        const getSavedOwnerFaceSig = () => {
+          try {
+            const raw = localStorage.getItem(OWNER_FACE_SIG_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            return parsed && Array.isArray(parsed.vec) && parsed.vec.length === 256 && Number.isFinite(parsed.mean) ? parsed : null;
+          } catch { return null; }
+        };
+
+        const activateOwnerSession = () => {
+          try { localStorage.setItem(ACTIVE_SESSION_KEY, 'owner'); } catch {}
+          pendingOwnerAutoBoot = true;
+          window.__jarvisActiveFirstName = 'boss';
+          window.__jarvisOwnerAutoLogin = true;
+          if (typeof window.__jarvisApplyOwnerMode === 'function') {
+            window.__jarvisApplyOwnerMode();
+          }
+          unlockHud('OWNER RECOGNIZED \u2022 WELCOME BACK, BOSS');
+        };
+
+        const attemptAutoOwnerFaceLogin = async () => {
+          const ownerRef = getSavedOwnerFaceRef();
+          if (!ownerRef) return false;
+
+          // Remembered owner session fast-path (skips camera/PIN/onboarding on same device)
+          try {
+            if (
+              localStorage.getItem(OWNER_SESSION_REMEMBER_KEY) === 'true' &&
+              localStorage.getItem(ACTIVE_SESSION_KEY) === 'owner'
+            ) {
+              activateOwnerSession();
+              return true;
+            }
+          } catch {}
+
+          if (!hasCameraAPI()) {
+            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
+            return false;
+          }
+
+          try {
+            if (bioTitleEl) bioTitleEl.textContent = 'OWNER RECOGNITION';
+            bioStatusEl.className = 'bio-status';
+            bioStatusEl.textContent = 'Scanning for authorized owner...';
+            if (bioWelcomeActions) bioWelcomeActions.hidden = true;
+            bioActionBtn.hidden = true;
+            bioPassToggle.hidden = true;
+            await startCamera();
+            faceWrapEl.classList.add('is-scanning');
+            await new Promise((resolve) => window.setTimeout(resolve, 1400));
+            const snap = captureCanvasSnapshot(faceVideoEl, 160, true);
+            const liveSig = computeFaceSignature(snap);
+            let refSig = getSavedOwnerFaceSig();
+            if (!refSig) refSig = await deriveSigFromDataUrl(ownerRef);
+            const result = compareFaceSignatures(liveSig, refSig);
+            stopCamera();
+            if (result.match) {
+              activateOwnerSession();
+              return true;
+            }
+          } catch {
+            stopCamera();
+          }
+          // Non-owner or camera denied -> clear owner session and route cleanly to New User Onboarding
+          try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
+          return false;
+        };
+
+        window.__jarvisEnrollOwnerFace = async () => {
+          if (!hasCameraAPI()) {
+            setReadout('OWNER', 'Camera required (HTTPS or localhost) to enroll Owner Face.', true, true);
+            return false;
+          }
+          let tmpStream = null;
+          try {
+            tmpStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } }, audio: false });
+            const tmpVideo = document.createElement('video');
+            tmpVideo.playsInline = true;
+            tmpVideo.muted = true;
+            tmpVideo.srcObject = tmpStream;
+            await tmpVideo.play();
+            await new Promise((resolve) => window.setTimeout(resolve, 650));
+            const snap = captureCanvasSnapshot(tmpVideo, 160, true);
+            const sig = computeFaceSignature(snap);
+            if (sig.mean < 22 || sig.contrast < 9) {
+              throw new Error('Frame too dark or blank. Improve lighting and try again.');
+            }
+            const dataUrl = snap.toDataURL('image/jpeg', 0.78);
+            try {
+              localStorage.setItem(OWNER_FACE_REF_KEY, dataUrl);
+              localStorage.setItem(OWNER_FACE_SIG_KEY, JSON.stringify(sig));
+              localStorage.setItem(OWNER_SESSION_REMEMBER_KEY, 'true');
+              localStorage.setItem(ACTIVE_SESSION_KEY, 'owner');
+              if (!localStorage.getItem(BOSS_PHOTO_KEY)) {
+                localStorage.setItem(BOSS_PHOTO_KEY, dataUrl);
+              }
+            } catch {}
+            applyHudAvatarPhoto();
+            if (typeof window.__jarvisApplyOwnerMode === 'function') window.__jarvisApplyOwnerMode();
+            speakText('Owner face enrolled locally. Welcome back, boss. All personal systems are online.', { tag: 'OWNER', force: true });
+            return true;
+          } catch (err) {
+            setReadout('OWNER', `Owner face enroll failed: ${err?.message || 'Camera denied'}`, true, true);
+            return false;
+          } finally {
+            if (tmpStream) {
+              try { tmpStream.getTracks().forEach((t) => t.stop()); } catch {}
+            }
+          }
+        };
+
         if (resetSecBtn) {
           resetSecBtn.addEventListener('click', () => {
             try {
               localStorage.removeItem(FACE_REF_KEY);
               localStorage.removeItem(FACE_SIG_KEY);
+              localStorage.removeItem(OWNER_FACE_REF_KEY);
+              localStorage.removeItem(OWNER_FACE_SIG_KEY);
+              localStorage.removeItem(OWNER_SESSION_REMEMBER_KEY);
+              localStorage.removeItem(ACTIVE_SESSION_KEY);
               localStorage.removeItem(USER_PIN_HASH_KEY);
               localStorage.removeItem(FALLBACK_HASH_KEY);
               localStorage.removeItem(WEBAUTHN_ID_KEY);
               localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
               localStorage.removeItem(WEBAUTHN_LOCK_KEY);
             } catch {}
-            setReadout('SEC', 'Your local Face Scan & PIN lock were cleared. You can re-enroll anytime.', false, true);
+            setReadout('SEC', 'Your local Face Scan, Owner Face & PIN lock were cleared.', false, true);
           });
         }
 
@@ -7190,6 +7331,10 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           try {
             localStorage.removeItem(FACE_REF_KEY);
             localStorage.removeItem(FACE_SIG_KEY);
+            localStorage.removeItem(OWNER_FACE_REF_KEY);
+            localStorage.removeItem(OWNER_FACE_SIG_KEY);
+            localStorage.removeItem(OWNER_SESSION_REMEMBER_KEY);
+            localStorage.removeItem(ACTIVE_SESSION_KEY);
             localStorage.removeItem(WEBAUTHN_ID_KEY);
             localStorage.removeItem(USER_PIN_HASH_KEY);
             localStorage.removeItem(FALLBACK_HASH_KEY);
@@ -7216,7 +7361,23 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
         }
 
         bioActionBtn.addEventListener('click', runFaceFlow);
-        if (!hasLocalSecurityEnrolled()) {
+        if (getSavedOwnerFaceRef()) {
+          attemptAutoOwnerFaceLogin().then((matched) => {
+            if (!matched) {
+              if (!hasLocalSecurityEnrolled()) {
+                showUnenrolledWelcome();
+              } else {
+                if (bioWelcomeActions) bioWelcomeActions.hidden = true;
+                bioActionBtn.hidden = false;
+                bioPassToggle.hidden = !hasSubtleCrypto();
+                bioForgotBtn.hidden = false;
+                bioResetBtn.hidden = false;
+                syncFaceUI();
+                syncLockoutTimer();
+              }
+            }
+          });
+        } else if (!hasLocalSecurityEnrolled()) {
           showUnenrolledWelcome();
         } else {
           if (bioWelcomeActions) bioWelcomeActions.hidden = true;
@@ -8130,7 +8291,8 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
 
         const applyActiveUserProfile = (profile, shouldSpeak = false) => {
           const p = profile || DEFAULT_DEMO_PROFILE;
-          const isDemo = p.mode === 'demo';
+          const isOwner = p.mode === 'owner';
+          const isDemo = p.mode === 'demo' || isOwner;
           const fullName = String(p.name || 'User').trim();
           const firstName = fullName.split(/\s+/)[0] || 'User';
           const rawLoc = String(p.location || '').trim();
@@ -8145,11 +8307,11 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           window.__jarvisActiveFirstName = firstName;
           window.__jarvisActiveGitHub = ghHandle;
           window.__jarvisIsCustomUser = !isDemo;
-          window.__jarvisIsDemoMode = isDemo;
+          window.__jarvisIsDemoMode = p.mode === 'demo';
 
           const modeBadge = document.getElementById('hud-mode-badge');
           if (modeBadge) {
-            modeBadge.textContent = isDemo ? 'CREATOR DEMO' : 'PERSONAL DECK';
+            modeBadge.textContent = isOwner ? 'OWNER DECK' : (isDemo ? 'CREATOR DEMO' : 'PERSONAL DECK');
             modeBadge.classList.toggle('is-demo', isDemo);
           }
 
@@ -8482,9 +8644,32 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           });
         }
 
-        // Apply stored profile immediately on load; prompt onboarding after unlock if none saved
+        window.__jarvisApplyOwnerMode = () => {
+          const ownerProfile = { ...DEFAULT_DEMO_PROFILE, mode: 'owner' };
+          applyActiveUserProfile(ownerProfile, false);
+        };
+
+        const saveOwnerFaceBtn = document.getElementById('btn-save-owner-face');
+        if (saveOwnerFaceBtn) {
+          saveOwnerFaceBtn.addEventListener('click', async () => {
+            if (typeof window.__jarvisEnrollOwnerFace === 'function') {
+              const ok = await window.__jarvisEnrollOwnerFace();
+              if (ok) closeOnboarding();
+            }
+          });
+        }
+
+        // Apply stored profile immediately on load; owner auto-login skips onboarding completely
+        const isOwnerSession = (() => {
+          try {
+            return Boolean(localStorage.getItem('jarvis_owner_face_ref')) &&
+              localStorage.getItem('jarvis_active_session') === 'owner';
+          } catch { return false; }
+        })();
         const existingProfile = loadStoredProfile();
-        if (existingProfile) {
+        if (isOwnerSession || window.__jarvisOwnerAutoLogin) {
+          window.__jarvisApplyOwnerMode();
+        } else if (existingProfile) {
           applyActiveUserProfile(existingProfile, false);
         } else {
           loadGitHubMatrix('');
@@ -8494,7 +8679,7 @@ SPOTIFY_REDIRECT_URI=http://127.0.0.1:8888/callback</pre>
           const checkUnlock = new MutationObserver(() => {
             if (!document.body.classList.contains('is-bio-locked') && document.body.classList.contains('is-ready')) {
               checkUnlock.disconnect();
-              if (!loadStoredProfile()) {
+              if (!loadStoredProfile() && localStorage.getItem('jarvis_active_session') !== 'owner') {
                 window.setTimeout(() => openOnboarding(false, true), 450);
               }
             }

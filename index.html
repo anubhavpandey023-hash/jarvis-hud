@@ -3167,6 +3167,329 @@
       .caps-grid { grid-template-columns: 1fr; }
       .caps-shell { padding: 16px; }
     }
+
+    /* ---------- Live Animated Red CPU & System Telemetry Panel ---------- */
+    .telemetry-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px 20px;
+      border-color: rgba(255, 42, 75, 0.42);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 42, 75, 0.14), transparent 52%),
+        linear-gradient(155deg, rgba(16, 6, 12, 0.9), rgba(6, 9, 18, 0.94));
+    }
+    .telemetry-panel::before {
+      background: linear-gradient(90deg, #ff2a4b 0%, rgba(255, 77, 109, 0.65) 55%, rgba(0, 212, 255, 0.5) 100%);
+    }
+    .telem-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .telem-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ff99ab;
+      text-shadow: 0 0 14px rgba(255, 42, 75, 0.65);
+    }
+    .telem-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 42, 75, 0.52);
+      background: rgba(255, 42, 75, 0.14);
+      color: #ffccd5;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .telem-mode-pill.is-live {
+      border-color: rgba(46, 242, 165, 0.5);
+      background: rgba(46, 242, 165, 0.12);
+      color: #82fbd0;
+    }
+    .telem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(220px, 1.45fr);
+      gap: 14px;
+      align-items: center;
+    }
+    .gauge-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 42, 75, 0.34);
+      background: rgba(14, 5, 10, 0.68);
+      box-shadow: inset 0 0 22px rgba(255, 42, 75, 0.08), 0 0 18px -8px rgba(255, 42, 75, 0.6);
+      animation: redFlicker 6s ease-in-out infinite;
+    }
+    @keyframes redFlicker {
+      0%, 92%, 100% { opacity: 1; }
+      94% { opacity: 0.88; }
+      96% { opacity: 1; }
+      98% { opacity: 0.92; }
+    }
+    .gauge-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+    }
+    .gauge-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 9px rgba(255, 42, 75, 0.72));
+    }
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 42, 75, 0.18);
+      stroke-width: 7;
+    }
+    .gauge-arc {
+      fill: none;
+      stroke: #ff2a4b;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 226.19;
+      stroke-dashoffset: 180;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+    }
+    .gauge-value {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff0f3;
+      text-shadow: 0 0 10px rgba(255, 42, 75, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+    .gauge-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ff8fa3;
+    }
+    .gauge-sub {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.08em;
+      color: rgba(255, 195, 206, 0.66);
+      text-transform: uppercase;
+    }
+    .spark-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 42, 75, 0.32);
+      background: rgba(12, 4, 9, 0.72);
+      min-height: 132px;
+      justify-content: space-between;
+    }
+    .spark-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ff99ab;
+    }
+    #telemetry-sparkline {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+    @media (max-width: 980px) {
+      .telem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .spark-card { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      .telem-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- SOCIAL HUB Button & Radial Holographic Expansion Overlay ---------- */
+    .pill-btn--social {
+      border-color: rgba(255, 42, 75, 0.52) !important;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.2), rgba(0, 180, 255, 0.18)) !important;
+      color: #ffe4e9 !important;
+      box-shadow: 0 0 18px -6px rgba(255, 42, 75, 0.68);
+    }
+    .pill-btn--social:hover {
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.36), rgba(0, 180, 255, 0.32)) !important;
+      color: #fff !important;
+    }
+
+    .hub-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(2, 5, 12, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .hub-overlay[hidden] { display: none; }
+    .hub-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hub-flash {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00f0ff, #ff2a4b, transparent);
+      box-shadow: 0 0 26px 8px rgba(0, 224, 255, 0.62);
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hub-overlay.is-open .hub-flash {
+      animation: hubFlash 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes hubFlash {
+      0% { transform: scaleX(0); opacity: 0; }
+      35% { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(1.1); opacity: 0; }
+    }
+    .hub-shell {
+      position: relative;
+      width: min(760px, 95vw);
+      padding: 24px;
+      clip-path: polygon(0 16px, 16px 0, calc(100% - 26px) 0, 100% 26px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 26px 100%, 0 calc(100% - 26px));
+      border: 1px solid rgba(0, 224, 255, 0.45);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 212, 255, 0.14), rgba(5, 10, 22, 0.96) 65%);
+      box-shadow: 0 26px 90px rgba(0, 0, 0, 0.92), 0 0 54px -14px rgba(0, 212, 255, 0.6);
+      transform: scale(0.86);
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hub-overlay.is-open .hub-shell { transform: scale(1); }
+    .hub-nodes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .hub-node {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 212, 255, 0.34);
+      background: linear-gradient(145deg, rgba(10, 20, 38, 0.92), rgba(5, 10, 22, 0.96));
+      color: #e8f6ff;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.88);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.28s ease;
+    }
+    .hub-overlay.is-open .hub-node {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hub-overlay.is-open .hub-node:nth-child(1) { transition-delay: 0.05s; }
+    .hub-overlay.is-open .hub-node:nth-child(2) { transition-delay: 0.11s; }
+    .hub-overlay.is-open .hub-node:nth-child(3) { transition-delay: 0.17s; }
+    .hub-overlay.is-open .hub-node:nth-child(4) { transition-delay: 0.23s; }
+    .hub-node:hover {
+      transform: translateY(-3px) scale(1.02) !important;
+      border-color: #00f0ff;
+      box-shadow: 0 0 28px -8px rgba(0, 224, 255, 0.72);
+    }
+    .hub-node--ig:hover { border-color: #f472b6; box-shadow: 0 0 28px -8px rgba(244, 114, 182, 0.72); }
+    .hub-node--yt:hover { border-color: #ff2a4b; box-shadow: 0 0 28px -8px rgba(255, 42, 75, 0.72); }
+    .hub-node--pf:hover { border-color: #2ef2a5; box-shadow: 0 0 28px -8px rgba(46, 242, 165, 0.72); }
+    .hub-node-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #63dcff;
+    }
+    .hub-node-handle {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: rgba(206, 226, 246, 0.86);
+    }
+    .hub-node-sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .hub-sub-link {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: #e6f6ff;
+      text-decoration: none;
+    }
+    .hub-sub-link:hover { background: rgba(0, 212, 255, 0.24); border-color: #00f0ff; }
+    @media (max-width: 600px) {
+      .hub-nodes { grid-template-columns: 1fr; }
+    }
+
+    /* Official Attribution Footer */
+    .hud-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(0, 212, 255, 0.2);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(178, 206, 232, 0.68);
+    }
+    .creator-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 212, 255, 0.36);
+      background: rgba(0, 180, 255, 0.08);
+      color: #9beeff;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -3401,6 +3724,7 @@
       </div>
       <div class="cmd-header-actions">
         <div class="cmd-btn-row">
+          <button type="button" class="pill-btn pill-btn--social" id="btn-social-hub-top">Social Hub</button>
           <button type="button" class="pill-btn pill-btn--caps" id="btn-capabilities-top">Capabilities</button>
           <button type="button" class="bio-btn" id="btn-bio">My Bio</button>
           <input type="file" id="boss-photo-input" accept="image/*" hidden />
@@ -3546,6 +3870,7 @@
 
           <div class="core-controls">
             <button type="button" class="pill-btn pill-btn--primary" id="btn-replay">&#8635; Replay Greeting</button>
+            <button type="button" class="pill-btn pill-btn--social" id="btn-social-hub">Social Hub</button>
             <button type="button" class="pill-btn pill-btn--caps" id="btn-capabilities">Capabilities</button>
             <button type="button" class="pill-btn" id="btn-wake-mode" aria-pressed="false" title="Listen continuously for Hey Siri Jarvis / Hey Jarvis / Jarvis">Wake Mode: Off</button>
             <button type="button" class="pill-btn" id="btn-mute" aria-pressed="false">Mute</button>
@@ -3617,6 +3942,62 @@
         </section>
       </div>
     </main>
+
+    <!-- Live Animated Red CPU & System Telemetry Panel -->
+    <section class="panel telemetry-panel" id="system-telemetry-panel" aria-label="System Telemetry">
+      <div class="telem-head">
+        <h2 class="telem-title">
+          <span class="led led--red" aria-hidden="true"></span>
+          <span>SYSTEM TELEMETRY</span>
+        </h2>
+        <span class="telem-mode-pill" id="telem-mode-pill">SIM TELEMETRY</span>
+      </div>
+      <div class="telem-grid">
+        <div class="gauge-card">
+          <div class="gauge-ring-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96" aria-hidden="true">
+              <circle class="gauge-track" cx="48" cy="48" r="36" />
+              <circle class="gauge-arc" id="gauge-cpu-arc" cx="48" cy="48" r="36" />
+            </svg>
+            <span class="gauge-value" id="gauge-cpu-val">--%</span>
+          </div>
+          <span class="gauge-label">CPU Load</span>
+          <span class="gauge-sub" id="gauge-cpu-sub">Core nominal</span>
+        </div>
+
+        <div class="gauge-card">
+          <div class="gauge-ring-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96" aria-hidden="true">
+              <circle class="gauge-track" cx="48" cy="48" r="36" />
+              <circle class="gauge-arc" id="gauge-ram-arc" cx="48" cy="48" r="36" />
+            </svg>
+            <span class="gauge-value" id="gauge-ram-val">--%</span>
+          </div>
+          <span class="gauge-label">RAM / Memory</span>
+          <span class="gauge-sub" id="gauge-ram-sub">Active pool</span>
+        </div>
+
+        <div class="gauge-card">
+          <div class="gauge-ring-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96" aria-hidden="true">
+              <circle class="gauge-track" cx="48" cy="48" r="36" />
+              <circle class="gauge-arc" id="gauge-bat-arc" cx="48" cy="48" r="36" />
+            </svg>
+            <span class="gauge-value" id="gauge-bat-val">--%</span>
+          </div>
+          <span class="gauge-label">Power / Battery</span>
+          <span class="gauge-sub" id="gauge-bat-sub">Checking</span>
+        </div>
+
+        <div class="spark-card">
+          <div class="spark-head">
+            <span>CPU Pulse Wave</span>
+            <span id="telem-os-label">CROSS-PLATFORM</span>
+          </div>
+          <canvas id="telemetry-sparkline" width="320" height="82" aria-label="CPU usage sparkline"></canvas>
+        </div>
+      </div>
+    </section>
 
     <!-- LIVE SOCIAL MATRIX -->
     <section class="panel social-matrix-section" id="social-matrix" aria-label="Live Social Matrix">
@@ -3751,6 +4132,53 @@
         </article>
       </div>
     </section>
+
+    <footer class="hud-footer" aria-label="Creator attribution">
+      <span>J.A.R.V.I.S. MK-IX &middot; CROSS-PLATFORM (macOS + Windows)</span>
+      <span class="creator-badge">DESIGNED BY ANUBHAV PANDEY</span>
+    </footer>
+  </div>
+
+  <!-- Radial / Holographic Social Media Command Launcher Overlay -->
+  <div class="hub-overlay" id="social-hub-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="hub-overlay-title">
+    <div class="hub-flash" aria-hidden="true"></div>
+    <div class="hub-shell">
+      <div class="caps-head">
+        <div>
+          <h2 class="caps-title" id="hub-overlay-title">J.A.R.V.I.S. // Social Hub</h2>
+          <p class="caps-subtitle">Direct encrypted launch nodes &middot; Press Esc or click outside to close.</p>
+        </div>
+        <button type="button" class="caps-close-btn" id="hub-close-btn">Close</button>
+      </div>
+      <div class="hub-nodes">
+        <a class="hub-node" href="https://github.com/anubhavpandey023-hash" target="_blank" rel="noopener noreferrer">
+          <span class="hub-node-title">GitHub</span>
+          <span class="hub-node-handle">anubhavpandey023-hash</span>
+          <span class="cmd-source-note">Repositories, Jarvis AI &amp; Open Source &#8599;</span>
+        </a>
+        <div class="hub-node hub-node--ig">
+          <span class="hub-node-title" style="color:#f9a8d4;">Instagram</span>
+          <span class="hub-node-handle">@pandey_brothers_53 &amp; @anubhav.forsureee</span>
+          <div class="hub-node-sub-links">
+            <a class="hub-sub-link" href="https://www.instagram.com/pandey_brothers_53/" target="_blank" rel="noopener noreferrer">@pandey_brothers_53 &#8599;</a>
+            <a class="hub-sub-link" href="https://www.instagram.com/anubhav.forsureee/" target="_blank" rel="noopener noreferrer">@anubhav.forsureee &#8599;</a>
+          </div>
+        </div>
+        <div class="hub-node hub-node--yt">
+          <span class="hub-node-title" style="color:#ff8fa3;">YouTube</span>
+          <span class="hub-node-handle">Anubhav pandey &amp; PandeyJii Vloggers</span>
+          <div class="hub-node-sub-links">
+            <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=PandeyJii+Vloggers" target="_blank" rel="noopener noreferrer">PandeyJii Vloggers &#8599;</a>
+            <a class="hub-sub-link" href="https://www.youtube.com/results?search_query=Anubhav+pandey" target="_blank" rel="noopener noreferrer">Anubhav pandey &#8599;</a>
+          </div>
+        </div>
+        <a class="hub-node hub-node--pf" href="https://anubhavpandey023-hash.github.io/Anubhav.pandey.github.io/" target="_blank" rel="noopener noreferrer">
+          <span class="hub-node-title" style="color:#82fbd0;">Portfolio</span>
+          <span class="hub-node-handle">anubhavpandey023-hash.github.io</span>
+          <span class="cmd-source-note">Live Developer &amp; Data Science Showcase &#8599;</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- Interactive Jarvis System Capabilities Holographic Overlay -->
@@ -3759,7 +4187,7 @@
       <div class="caps-head">
         <div>
           <h2 class="caps-title" id="caps-title">J.A.R.V.I.S. // System Capabilities</h2>
-          <p class="caps-subtitle">Mark-IX Command Deck Modules &middot; Click any chip below to test a live action.</p>
+          <p class="caps-subtitle">Mark-IX Command Deck Modules &middot; Designed by Anubhav Pandey &middot; Click any chip to test.</p>
         </div>
         <button type="button" class="caps-close-btn" id="caps-close-btn">Close</button>
       </div>
@@ -3924,8 +4352,8 @@
 
       const answerJarvisProfileQuery = (rawLower) => {
         const lower = (rawLower || '').trim().toLowerCase();
-        if (/\b(?:who\s+(?:created|built|made|designed)\s+you|who(?:'s|\s+is)\s+your\s+(?:boss|creator))\b/.test(lower)) {
-          return { tag: 'ID', text: 'My boss is Anubhav Pandey. He designed and built me.' };
+        if (/\b(?:who\s+(?:created|built|made|designed|developed|programmed)\s+you|who(?:'s|\s+is)\s+your\s+(?:boss|creator)|kisne\s+banaya)\b/.test(lower)) {
+          return { tag: 'ID', text: 'I was designed by Anubhav Pandey.' };
         }
         if (/\b(?:who\s+is\s+anubhav(?:\s+pandey)?|who\s+am\s+i|tell\s+me\s+(?:about\s+myself|my\s+bio)|my\s+bio|my\s+profile|about\s+(?:me|anubhav))\b/.test(lower)) {
           return {
@@ -4766,7 +5194,7 @@
       const buildBrowserSystemPrompt = () => (
         `You are Jarvis AI, Anubhav Pandey's personal macOS & mobile voice assistant (Iron Man JARVIS style). ` +
         `Respond in 1 to 3 concise plain-text spoken sentences (no markdown, asterisks, or emojis). ` +
-        `If asked who created you or who your boss is, reply exactly: "My boss is Anubhav Pandey. He designed and built me." ` +
+        `If asked who created you, built you, made you, designed you, kisne banaya, or who your boss is, reply exactly: "I was designed by Anubhav Pandey." ` +
         `User profile: ${JARVIS_PROFILE.name}, age ${JARVIS_PROFILE.age}, ${JARVIS_PROFILE.education}, living in ${JARVIS_PROFILE.location}. ` +
         `Role: ${JARVIS_PROFILE.role} Skills: ${JARVIS_PROFILE.technicalSkills.join(', ')}. ` +
         `Learning: ${JARVIS_PROFILE.learning.join(', ')}. ` +
@@ -6655,6 +7083,173 @@
             });
           });
         }
+      })();
+
+      /* ---------- 15. Live Animated Red CPU/System Meter & Social Hub Launcher ---------- */
+      (() => {
+        // A. Radial / Holographic Social Hub Overlay
+        const hubOverlay = document.getElementById('social-hub-overlay');
+        const hubOpenBtn = document.getElementById('btn-social-hub');
+        const hubOpenTopBtn = document.getElementById('btn-social-hub-top');
+        const hubCloseBtn = document.getElementById('hub-close-btn');
+
+        const openHub = () => {
+          if (!hubOverlay) return;
+          hubOverlay.hidden = false;
+          void hubOverlay.offsetWidth;
+          hubOverlay.classList.add('is-open');
+        };
+        const closeHub = () => {
+          if (!hubOverlay) return;
+          hubOverlay.classList.remove('is-open');
+          window.setTimeout(() => {
+            if (!hubOverlay.classList.contains('is-open')) hubOverlay.hidden = true;
+          }, 300);
+        };
+
+        if (hubOpenBtn) hubOpenBtn.addEventListener('click', openHub);
+        if (hubOpenTopBtn) hubOpenTopBtn.addEventListener('click', openHub);
+        if (hubCloseBtn) hubCloseBtn.addEventListener('click', closeHub);
+        if (hubOverlay) {
+          hubOverlay.addEventListener('click', (e) => {
+            if (e.target === hubOverlay) closeHub();
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && hubOverlay && hubOverlay.classList.contains('is-open')) {
+            closeHub();
+          }
+        });
+
+        // B. Live Red CPU / RAM / Battery Arc Gauges + Sparkline Wave
+        const CIRC = 2 * Math.PI * 36;
+        const cpuArc = document.getElementById('gauge-cpu-arc');
+        const ramArc = document.getElementById('gauge-ram-arc');
+        const batArc = document.getElementById('gauge-bat-arc');
+        const cpuVal = document.getElementById('gauge-cpu-val');
+        const ramVal = document.getElementById('gauge-ram-val');
+        const batVal = document.getElementById('gauge-bat-val');
+        const cpuSub = document.getElementById('gauge-cpu-sub');
+        const ramSub = document.getElementById('gauge-ram-sub');
+        const batSub = document.getElementById('gauge-bat-sub');
+        const modePill = document.getElementById('telem-mode-pill');
+        const osLabel = document.getElementById('telem-os-label');
+        const sparkCanvas = document.getElementById('telemetry-sparkline');
+        const sparkCtx = sparkCanvas ? sparkCanvas.getContext('2d') : null;
+
+        const cpuHistory = Array(30).fill(24);
+        let simPhase = 0;
+        let localEndpointAlive = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.protocol === 'file:';
+
+        const setGauge = (arcEl, valEl, pct) => {
+          const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+          if (arcEl) {
+            arcEl.style.strokeDasharray = CIRC.toFixed(2);
+            arcEl.style.strokeDashoffset = (CIRC * (1 - clamped / 100)).toFixed(2);
+          }
+          if (valEl) valEl.textContent = `${Math.round(clamped)}%`;
+        };
+
+        const drawSparkline = () => {
+          if (!sparkCtx || !sparkCanvas) return;
+          const w = sparkCanvas.width;
+          const h = sparkCanvas.height;
+          sparkCtx.clearRect(0, 0, w, h);
+
+          // Faint horizontal grid lines
+          sparkCtx.strokeStyle = 'rgba(255, 42, 75, 0.14)';
+          sparkCtx.lineWidth = 1;
+          for (let g = 1; g < 4; g += 1) {
+            const gy = (h / 4) * g;
+            sparkCtx.beginPath();
+            sparkCtx.moveTo(0, gy);
+            sparkCtx.lineTo(w, gy);
+            sparkCtx.stroke();
+          }
+
+          const step = w / Math.max(1, cpuHistory.length - 1);
+          sparkCtx.beginPath();
+          cpuHistory.forEach((val, idx) => {
+            const x = idx * step;
+            const y = h - 6 - (Math.max(0, Math.min(100, val)) / 100) * (h - 14);
+            if (idx === 0) sparkCtx.moveTo(x, y);
+            else sparkCtx.lineTo(x, y);
+          });
+          sparkCtx.strokeStyle = '#ff2a4b';
+          sparkCtx.lineWidth = 2.2;
+          sparkCtx.shadowColor = 'rgba(255, 42, 75, 0.85)';
+          sparkCtx.shadowBlur = 8;
+          sparkCtx.stroke();
+          sparkCtx.shadowBlur = 0;
+
+          // Fill glow beneath line
+          sparkCtx.lineTo(w, h);
+          sparkCtx.lineTo(0, h);
+          sparkCtx.closePath();
+          const grad = sparkCtx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, 'rgba(255, 42, 75, 0.34)');
+          grad.addColorStop(1, 'rgba(255, 42, 75, 0.0)');
+          sparkCtx.fillStyle = grad;
+          sparkCtx.fill();
+        };
+
+        const applyStats = (cpu, ram, battery, charging, isLive, osName) => {
+          setGauge(cpuArc, cpuVal, cpu);
+          setGauge(ramArc, ramVal, ram);
+          setGauge(batArc, batVal, battery !== null && battery !== undefined ? battery : 100);
+          if (cpuSub) cpuSub.textContent = cpu > 75 ? 'High load' : cpu > 45 ? 'Active load' : 'Core nominal';
+          if (ramSub) ramSub.textContent = ram > 80 ? 'Memory high' : 'Active pool';
+          if (batSub) {
+            if (battery === null || battery === undefined) batSub.textContent = 'AC Power';
+            else batSub.textContent = charging ? 'Charging' : 'On battery';
+          }
+          if (modePill) {
+            modePill.textContent = isLive ? 'LIVE LOCAL' : 'SIM TELEMETRY';
+            modePill.classList.toggle('is-live', Boolean(isLive));
+          }
+          if (osLabel && osName) osLabel.textContent = String(osName).toUpperCase();
+          cpuHistory.push(cpu);
+          if (cpuHistory.length > 30) cpuHistory.shift();
+          drawSparkline();
+        };
+
+        const sampleTelemetry = async () => {
+          if (document.hidden) return;
+          if (localEndpointAlive) {
+            try {
+              const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+              const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 900) : 0;
+              const resp = await fetch('http://127.0.0.1:8765/api/stats', {
+                cache: 'no-store',
+                signal: ctrl ? ctrl.signal : undefined,
+              });
+              if (timer) window.clearTimeout(timer);
+              if (resp.ok) {
+                const data = await resp.json();
+                applyStats(
+                  Number(data.cpu) || 0,
+                  Number(data.ram) || 0,
+                  data.battery,
+                  Boolean(data.charging),
+                  true,
+                  data.os || 'LOCAL'
+                );
+                return;
+              }
+            } catch {
+              localEndpointAlive = false;
+            }
+          }
+          // Smooth realistic simulated telemetry on static GitHub Pages
+          simPhase += 0.35;
+          const simCpu = Math.max(8, Math.min(88, 28 + Math.sin(simPhase) * 14 + Math.cos(simPhase * 2.1) * 7));
+          const simRam = Math.max(28, Math.min(84, 52 + Math.sin(simPhase * 0.4) * 5));
+          const simBat = 86 + Math.round(Math.sin(simPhase * 0.15) * 4);
+          applyStats(simCpu, simRam, simBat, true, false, 'CLOUD DEMO');
+        };
+
+        sampleTelemetry();
+        window.setInterval(sampleTelemetry, 1800);
       })();
 
       /* ---------- 10. Optional Live Backend State Sync (via hud_server.py /state.json) ---------- */

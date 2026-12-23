@@ -1703,6 +1703,21 @@
     }
     .bio-pass-submit:hover:not(:disabled) { background: var(--blue); color: #04070e; }
     .bio-pass-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .bio-reset-link {
+      background: none;
+      border: 0;
+      padding: 2px 6px;
+      color: rgba(178, 206, 232, 0.56);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .bio-reset-link:hover { color: var(--red-bright); }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -1741,7 +1756,8 @@
         <button type="submit" class="bio-pass-submit" id="bio-passcode-submit">Unlock</button>
       </form>
       <button type="button" class="settings-btn" id="bio-fallback-btn" hidden>Continue in Local Preview</button>
-      <p class="bio-subnote" id="bio-subnote">MacBook Touch ID only &middot; SHA-256 fallback passcode &middot; Zero plain-text secrets.</p>
+      <p class="bio-subnote" id="bio-subnote">MacBook Touch ID (with built-in macOS password fallback) &middot; SHA-256 passcode backup.</p>
+      <button type="button" class="bio-reset-link" id="bio-reset-btn">Reset Lock / Re-register</button>
     </div>
   </div>
 
@@ -3472,6 +3488,7 @@
       const bioPassSubmit = document.getElementById('bio-passcode-submit');
       const bioFallbackBtn = document.getElementById('bio-fallback-btn');
       const bioSubnoteEl = document.getElementById('bio-subnote');
+      const bioResetBtn = document.getElementById('bio-reset-btn');
       let lockoutInterval = null;
 
       const bytesToBase64Url = (buffer) => {
@@ -3492,11 +3509,13 @@
       };
 
       const sha256Hex = async (plainText) => {
-        const bytes = new TextEncoder().encode(plainText);
+        const normalized = String(plainText ?? '').trim();
+        const bytes = new TextEncoder().encode(normalized);
         const digest = await crypto.subtle.digest('SHA-256', bytes);
         return Array.from(new Uint8Array(digest))
           .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
+          .join('')
+          .toLowerCase();
       };
 
       const formatCountdown = (ms) => {
@@ -3517,7 +3536,12 @@
       };
 
       const getSavedFallbackHash = () => {
-        try { return (localStorage.getItem(FALLBACK_HASH_KEY) || '').trim().toLowerCase(); } catch { return ''; }
+        try {
+          const val = (localStorage.getItem(FALLBACK_HASH_KEY) || '').trim().toLowerCase();
+          return /^[0-9a-f]{64}$/.test(val) ? val : '';
+        } catch {
+          return '';
+        }
       };
 
       const getFailedAttempts = () => {
@@ -3631,25 +3655,19 @@
 
       const registerFingerprint = async () => {
         if (!isWebAuthnSupported()) {
-          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          bioStatusEl.textContent = 'WebAuthn requires HTTPS or localhost.';
           bioFallbackBtn.hidden = false;
           return;
         }
         try {
           bioActionBtn.disabled = true;
           bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Touch MacBook Touch ID sensor to register...';
-
-          const host = window.location.hostname;
-          const rp = { name: 'Jarvis AI HUD' };
-          if (host && host !== '' && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-            rp.id = host;
-          }
+          bioStatusEl.textContent = 'Touch MacBook Touch ID sensor (or Use Password)...';
 
           const credential = await navigator.credentials.create({
             publicKey: {
               challenge: crypto.getRandomValues(new Uint8Array(32)),
-              rp,
+              rp: { name: 'Jarvis AI HUD' },
               user: {
                 id: crypto.getRandomValues(new Uint8Array(16)),
                 name: 'anubhav@jarvis.local',
@@ -3662,8 +3680,7 @@
               authenticatorSelection: {
                 authenticatorAttachment: 'platform',
                 userVerification: 'required',
-                residentKey: 'discouraged',
-                requireResidentKey: false,
+                residentKey: 'preferred',
               },
               timeout: 60000,
               attestation: 'none',
@@ -3678,9 +3695,10 @@
           unlockHud('TOUCH ID REGISTERED \u2022 WELCOME, SIR');
         } catch (err) {
           bioActionBtn.disabled = false;
+          const errLabel = `${err?.name || 'Error'}: ${err?.message || 'Unknown WebAuthn error'}`;
           bioStatusEl.className = 'bio-status is-denied';
-          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
-          bioSubnoteEl.textContent = err?.message || 'Ensure MacBook Touch ID is enabled for this browser.';
+          bioStatusEl.textContent = 'TOUCH ID REGISTRATION FAILED';
+          bioSubnoteEl.textContent = errLabel;
         }
       };
 
@@ -3692,24 +3710,13 @@
           return;
         }
         if (!isWebAuthnSupported()) {
-          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          bioStatusEl.textContent = 'WebAuthn requires HTTPS or localhost.';
           return;
         }
         try {
-          if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
-            const hasLocalPlatform = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-            if (!hasLocalPlatform) {
-              bioStatusEl.className = 'bio-status is-denied';
-              bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
-              bioPassForm.hidden = false;
-              bioPassInput.focus();
-              return;
-            }
-          }
-
           bioActionBtn.disabled = true;
           bioStatusEl.className = 'bio-status';
-          bioStatusEl.textContent = 'Scan MacBook Touch ID...';
+          bioStatusEl.textContent = 'Touch ID prompt active...';
 
           const assertion = await navigator.credentials.get({
             publicKey: {
@@ -3718,11 +3725,9 @@
                 {
                   id: base64UrlToBytes(savedId),
                   type: 'public-key',
-                  transports: ['internal'],
                 },
               ],
               userVerification: 'required',
-              hints: ['client-device'],
               timeout: 60000,
             },
           });
@@ -3732,7 +3737,8 @@
           }
           unlockHud('ACCESS GRANTED \u2022 WELCOME, SIR');
         } catch (err) {
-          triggerAccessDenied('Use MacBook Touch ID or enter Fallback Passcode. Lockout active for 5 minutes.');
+          const errLabel = `${err?.name || 'Error'}: ${err?.message || 'Authentication cancelled or failed'}`;
+          triggerAccessDenied(`${errLabel} (5-min lockout active)`);
         }
       };
 
@@ -3743,7 +3749,7 @@
           bioStatusEl.textContent = 'SHA-256 Web Crypto requires HTTPS or localhost.';
           return;
         }
-        const entered = bioPassInput.value;
+        const entered = String(bioPassInput.value ?? '').trim();
         if (!entered) return;
 
         const savedHash = getSavedFallbackHash();
@@ -3755,13 +3761,16 @@
             return;
           }
           const newHash = await sha256Hex(entered);
-          try { localStorage.setItem(FALLBACK_HASH_KEY, newHash); } catch {}
+          try {
+            localStorage.setItem(FALLBACK_HASH_KEY, newHash);
+            localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+          } catch {}
           bioPassInput.value = '';
           syncPasscodeUI();
           bioCardEl.classList.remove('is-denied');
           bioStatusEl.className = 'bio-status is-success';
           bioStatusEl.textContent = 'Fallback passcode saved (SHA-256)';
-          bioSubnoteEl.textContent = 'Only the SHA-256 hash is stored locally in your browser.';
+          bioSubnoteEl.textContent = 'Only the lowercase 64-char SHA-256 hash is stored locally.';
           return;
         }
 
@@ -3792,6 +3801,28 @@
           if (!bioPassForm.hidden) bioPassInput.focus();
         });
         bioPassForm.addEventListener('submit', handlePasscodeSubmit);
+
+        if (bioResetBtn) {
+          bioResetBtn.addEventListener('click', () => {
+            if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
+            try {
+              localStorage.removeItem(WEBAUTHN_ID_KEY);
+              localStorage.removeItem(FALLBACK_HASH_KEY);
+              localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+              localStorage.removeItem(WEBAUTHN_LOCK_KEY);
+            } catch {}
+            bioCardEl.classList.remove('is-denied', 'is-success');
+            bioTimerEl.hidden = true;
+            bioPassInput.value = '';
+            bioPassForm.hidden = true;
+            setControlsDisabled(false);
+            syncPasscodeUI();
+            bioActionBtn.textContent = 'REGISTER FINGERPRINT (FIRST TIME)';
+            bioStatusEl.className = 'bio-status';
+            bioStatusEl.textContent = 'Lock reset — ready to re-register Touch ID';
+            bioSubnoteEl.textContent = 'Cleared saved credential ID, passcode hash, and lockout timer.';
+          });
+        }
 
         // Local file:// autolaunch bypasses lock since WebAuthn/SubtleCrypto require HTTPS/localhost
         if (!isWebAuthnSupported()) {

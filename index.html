@@ -2700,6 +2700,222 @@
       .cmd-header-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
       .social-grid { grid-template-columns: 1fr; }
     }
+
+    /* ---------- High-Energy 60fps Living Canvas, Sweep & Conic Energy Borders ---------- */
+    @property --conic-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes conicSpin {
+      from { --conic-angle: 0deg; }
+      to { --conic-angle: 360deg; }
+    }
+
+    #jarvis-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .holo-sweep-h,
+    .holo-sweep-v {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+    }
+    .holo-sweep-h {
+      left: 0;
+      right: 0;
+      height: 2px;
+      top: -4%;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 224, 255, 0.72) 50%, transparent 100%);
+      box-shadow: 0 0 18px 2px rgba(0, 212, 255, 0.36);
+      animation: holoSweepY 14s linear infinite;
+    }
+    .holo-sweep-v {
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      left: -4%;
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 42, 75, 0.48) 50%, transparent 100%);
+      box-shadow: 0 0 16px 2px rgba(255, 42, 75, 0.25);
+      animation: holoSweepX 22s linear infinite;
+    }
+    @keyframes holoSweepY {
+      0% { top: -4%; opacity: 0; }
+      8% { opacity: 0.42; }
+      92% { opacity: 0.32; }
+      100% { top: 104%; opacity: 0; }
+    }
+    @keyframes holoSweepX {
+      0% { left: -4%; opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.22; }
+      100% { left: 104%; opacity: 0; }
+    }
+
+    /* Scrolling Live Telemetry Ticker Strip */
+    .telemetry-ticker {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 6px 0;
+      border-top: 1px solid rgba(0, 212, 255, 0.22);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.18);
+      background: linear-gradient(90deg, rgba(4, 12, 26, 0.85), rgba(8, 18, 36, 0.65), rgba(4, 12, 26, 0.85));
+      mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(124, 232, 255, 0.86);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 44px;
+      animation: tickerScroll 26s linear infinite;
+      will-change: transform;
+    }
+    .telemetry-ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      white-space: nowrap;
+    }
+    .ticker-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #00e5ff;
+      box-shadow: 0 0 8px #00e5ff;
+    }
+    .ticker-dot--ok { background: #2ef2a5; box-shadow: 0 0 8px #2ef2a5; }
+    .ticker-dot--red { background: #ff2a4b; box-shadow: 0 0 8px #ff2a4b; }
+    @keyframes tickerScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Orbiting Radar Sweep Micro-Dot & Waveform Strip */
+    .ring-orbit {
+      transform-origin: 50% 50%;
+      animation: spin 4.2s linear infinite;
+    }
+    body.is-listening .ring-orbit { animation-duration: 1.5s; }
+    body.is-speaking .ring-orbit { animation-duration: 2.1s; }
+
+    .reactor-eq-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 12px;
+      margin-top: -2px;
+    }
+    .reactor-eq-strip i {
+      display: block;
+      width: 3px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #e0faff 0%, #00c8ff 52%, #ff2a4b 100%);
+      box-shadow: 0 0 9px rgba(0, 212, 255, 0.65);
+      animation: eqStripIdle 1.9s ease-in-out infinite;
+    }
+    .reactor-eq-strip i:nth-child(2n) { animation-delay: 0.22s; }
+    .reactor-eq-strip i:nth-child(3n) { animation-delay: 0.44s; }
+    .reactor-eq-strip i:nth-child(4n) { animation-delay: 0.14s; }
+    .reactor-eq-strip i:nth-child(5n) { animation-delay: 0.56s; }
+    .reactor-eq-strip i:nth-child(7n) { animation-delay: 0.31s; }
+    @keyframes eqStripIdle {
+      0%, 100% { height: 5px; opacity: 0.46; }
+      50% { height: 14px; opacity: 0.92; }
+    }
+    body.is-listening .reactor-eq-strip i,
+    body.is-speaking .reactor-eq-strip i {
+      animation: eqStripActive 0.38s ease-in-out infinite alternate;
+      background: linear-gradient(180deg, #ffffff 0%, #ff4d6d 52%, #00c8ff 100%);
+      box-shadow: 0 0 12px rgba(255, 42, 75, 0.85);
+    }
+    body.is-speaking .reactor-eq-strip i {
+      background: linear-gradient(180deg, #ffffff 0%, #00e5ff 55%, #0077ff 100%);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.9);
+    }
+    @keyframes eqStripActive {
+      0% { height: 6px; opacity: 0.72; }
+      100% { height: 26px; opacity: 1; }
+    }
+
+    /* Cursor-Tracking Spotlight Glow (--mx, --my) */
+    .panel,
+    .social-card,
+    .cmd-header {
+      --mx: 50%;
+      --my: 50%;
+    }
+    .panel::after,
+    .social-card::after,
+    .cmd-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(0, 224, 255, 0.14), rgba(255, 42, 75, 0.05) 36%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .panel:hover::after,
+    .social-card:hover::after,
+    .cmd-header:hover::after {
+      opacity: 1;
+    }
+
+    /* Animated Conic-Gradient Border Sheen */
+    .cmd-header::before,
+    .core-panel::before,
+    .social-card:hover::before {
+      inset: 0;
+      height: auto;
+      padding: 1.5px;
+      background: conic-gradient(from var(--conic-angle), transparent 0deg, #00f0ff 42deg, transparent 108deg, rgba(255, 42, 75, 0.85) 188deg, transparent 255deg, rgba(0, 180, 255, 0.72) 320deg, transparent 360deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: conicSpin 6.5s linear infinite;
+      opacity: 0.92;
+    }
+
+    /* Smooth 3D Micro-Tilt Target Styling */
+    .social-card,
+    .hud-link {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .holo-sweep-h,
+      .holo-sweep-v,
+      .ticker-track,
+      .ring-orbit,
+      .reactor-eq-strip i,
+      .cmd-header::before,
+      .core-panel::before,
+      .social-card:hover::before {
+        animation: none !important;
+      }
+      .social-card,
+      .hud-link {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="is-bio-locked">
@@ -2828,9 +3044,12 @@
   </div>
   <div class="jbs-flash" id="jbs-flash" aria-hidden="true"></div>
 
+  <canvas id="jarvis-bg-canvas" aria-hidden="true"></canvas>
   <div class="hud-grid" aria-hidden="true"></div>
   <div class="hud-scanlines" aria-hidden="true"></div>
   <div class="hud-sweep" aria-hidden="true"></div>
+  <div class="holo-sweep-h" aria-hidden="true"></div>
+  <div class="holo-sweep-v" aria-hidden="true"></div>
 
   <div class="corner corner--tl" aria-hidden="true"></div>
   <div class="corner corner--tr" aria-hidden="true"></div>
@@ -2878,6 +3097,24 @@
         </button>
       </div>
     </header>
+
+    <!-- Live Scrolling Telemetry Ticker Strip -->
+    <div class="telemetry-ticker" aria-label="System telemetry status ticker">
+      <div class="ticker-track">
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--ok"></span>CORE: NOMINAL</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>NEURAL LINK: ACTIVE</span>
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--ok"></span>AUDIO SUBSYSTEM: ONLINE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>LATENCY: 12ms</span>
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--red"></span>MUMBAI NODE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>MK-IX HUD</span>
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--ok"></span>CORE: NOMINAL</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>NEURAL LINK: ACTIVE</span>
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--ok"></span>AUDIO SUBSYSTEM: ONLINE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>LATENCY: 12ms</span>
+        <span class="ticker-item"><span class="ticker-dot ticker-dot--red"></span>MUMBAI NODE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>MK-IX HUD</span>
+      </div>
+    </div>
 
     <!-- Command Profile Header (Auto-pulled from GitHub API + 1-time photo scan/upload) -->
     <section class="cmd-header" aria-label="Command Profile Header">
@@ -2985,12 +3222,22 @@
                 <circle cx="160" cy="160" r="82" fill="none" stroke="#ff2a4b" stroke-width="2" stroke-dasharray="22 28" opacity="0.82" />
                 <circle cx="160" cy="160" r="74" fill="none" stroke="#00b4ff" stroke-width="1.4" stroke-dasharray="12 18" opacity="0.72" />
               </g>
+              <g class="ring-orbit">
+                <circle cx="160" cy="14" r="4.2" fill="#00f0ff" />
+                <circle cx="160" cy="14" r="8.5" fill="rgba(0,240,255,0.28)" />
+                <circle cx="160" cy="306" r="3" fill="#ff2a4b" />
+                <path d="M160 14 A146 146 0 0 1 258 52" fill="none" stroke="rgba(0,240,255,0.55)" stroke-width="2" stroke-linecap="round" />
+              </g>
             </svg>
             <button type="button" class="reactor-heart" id="reactor-trigger" aria-label="Activate Jarvis voice command">
               <span class="wave-eq" aria-hidden="true">
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
               </span>
             </button>
+          </div>
+
+          <div class="reactor-eq-strip" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
 
           <div class="core-status">
@@ -5051,6 +5298,10 @@
           if (flashEl) flashEl.remove();
           hasSpoken = true;
           setReadout('BOOT', 'Welcome, boss. All systems online.');
+          if (typeof window.__jarvisCipherDecode === 'function') {
+            window.__jarvisCipherDecode(document.getElementById('core-status-text'), 'JARVIS ONLINE', 720);
+            window.__jarvisCipherDecode(document.getElementById('core-subtitle'), 'Welcome, boss. All systems online.', 900);
+          }
         };
 
         if (!seqEl || !termEl) {
@@ -5704,6 +5955,199 @@
 
       loadGitHubMatrix();
       loadOptionalYouTubeSlot();
+
+      /* ---------- 13. Mark-IX Live Canvas, Cursor Spotlight, 3D Tilt & Cipher Decode ---------- */
+      (() => {
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // A. Text-scramble / cipher decode effect
+        const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>';
+        const cipherDecode = (el, finalText, durationMs = 700) => {
+          if (!el || typeof finalText !== 'string') return;
+          if (reducedMotion) {
+            el.textContent = finalText;
+            return;
+          }
+          const start = performance.now();
+          const len = finalText.length;
+          const step = (now) => {
+            const p = Math.min(1, (now - start) / durationMs);
+            const reveal = Math.floor(p * len);
+            let out = '';
+            for (let i = 0; i < len; i += 1) {
+              const ch = finalText[i];
+              if (i < reveal || ch === ' ' || ch === ',' || ch === '.') out += ch;
+              else out += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+            }
+            el.textContent = out;
+            if (p < 1) window.requestAnimationFrame(step);
+            else el.textContent = finalText;
+          };
+          window.requestAnimationFrame(step);
+        };
+        window.__jarvisCipherDecode = cipherDecode;
+
+        // B. Cursor-tracking spotlight glow (--mx, --my)
+        const spotlightTargets = '.panel, .social-card, .cmd-header';
+        document.addEventListener('pointermove', (e) => {
+          const target = e.target && e.target.closest ? e.target.closest(spotlightTargets) : null;
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          target.style.setProperty('--mx', `${x.toFixed(1)}px`);
+          target.style.setProperty('--my', `${y.toFixed(1)}px`);
+        }, { passive: true });
+
+        // C. Subtle 3D micro-tilt on hover (.social-card & .hud-link)
+        if (!reducedMotion) {
+          const tiltItems = document.querySelectorAll('.social-card, .hud-link');
+          tiltItems.forEach((el) => {
+            el.addEventListener('pointermove', (e) => {
+              if (e.pointerType !== 'mouse') return;
+              const rect = el.getBoundingClientRect();
+              const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+              const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+              const rx = (-py * 6).toFixed(2);
+              const ry = (px * 6).toFixed(2);
+              el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+            }, { passive: true });
+            el.addEventListener('pointerleave', () => {
+              el.style.transform = '';
+            });
+          });
+        }
+
+        // D. Ambient Living Background Canvas (drifting cyan/blue particles + constellation lines + mouse glow)
+        const canvas = document.getElementById('jarvis-bg-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let dpr = Math.min(2, window.devicePixelRatio || 1);
+        let rafId = 0;
+        let particles = [];
+        const pointer = { x: -9999, y: -9999, active: false };
+
+        const initParticles = () => {
+          const count = width < 700 ? 24 : 50;
+          particles = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.38,
+            vy: (Math.random() - 0.5) * 0.38,
+            r: 1.2 + Math.random() * 1.9,
+            hue: Math.random() > 0.2 ? '0, 212, 255' : '56, 189, 248',
+            alpha: 0.28 + Math.random() * 0.45,
+          }));
+        };
+
+        const resizeCanvas = () => {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          initParticles();
+        };
+
+        const shouldRun = () => (
+          !document.hidden && !document.body.classList.contains('is-bio-locked')
+        );
+
+        const drawFrame = () => {
+          ctx.clearRect(0, 0, width, height);
+
+          if (pointer.active) {
+            const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 170);
+            grad.addColorStop(0, 'rgba(0, 212, 255, 0.12)');
+            grad.addColorStop(1, 'rgba(0, 212, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(pointer.x, pointer.y, 170, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = 0; i < particles.length; i += 1) {
+            const a = particles[i];
+            if (!reducedMotion) {
+              a.x += a.vx;
+              a.y += a.vy;
+              if (a.x < -10) a.x = width + 10;
+              if (a.x > width + 10) a.x = -10;
+              if (a.y < -10) a.y = height + 10;
+              if (a.y > height + 10) a.y = -10;
+            }
+
+            ctx.fillStyle = `rgba(${a.hue}, ${a.alpha})`;
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j += 1) {
+              const b = particles[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 130) {
+                const lineAlpha = (1 - dist / 130) * 0.16;
+                ctx.strokeStyle = `rgba(0, 200, 255, ${lineAlpha.toFixed(3)})`;
+                ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+
+            if (pointer.active) {
+              const pd = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+              if (pd < 145) {
+                ctx.strokeStyle = `rgba(124, 232, 255, ${((1 - pd / 145) * 0.28).toFixed(3)})`;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(pointer.x, pointer.y);
+                ctx.stroke();
+              }
+            }
+          }
+        };
+
+        const tick = () => {
+          if (!shouldRun()) {
+            rafId = 0;
+            return;
+          }
+          drawFrame();
+          if (!reducedMotion) rafId = window.requestAnimationFrame(tick);
+          else rafId = 0;
+        };
+
+        const syncLoop = () => {
+          if (shouldRun()) {
+            if (reducedMotion) drawFrame();
+            else if (!rafId) rafId = window.requestAnimationFrame(tick);
+          } else if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
+
+        window.addEventListener('resize', () => { resizeCanvas(); if (shouldRun() && reducedMotion) drawFrame(); }, { passive: true });
+        window.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; }, { passive: true });
+        window.addEventListener('pointerleave', () => { pointer.active = false; });
+        document.addEventListener('visibilitychange', syncLoop);
+
+        const bodyObserver = new MutationObserver(syncLoop);
+        bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+        resizeCanvas();
+        syncLoop();
+      })();
 
       /* ---------- 10. Optional Live Backend State Sync (via hud_server.py /state.json) ---------- */
       let liveStateActive = /^https?:$/i.test(window.location.protocol);

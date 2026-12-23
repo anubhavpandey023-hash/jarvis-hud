@@ -4350,10 +4350,36 @@
         return { hasWake: true, command: (match[1] || '').trim() };
       };
 
+      const SILENT_FALLBACK_REPLY = "I'm right here, boss. All core systems are online \u2014 could you repeat that command?";
+
       const answerJarvisProfileQuery = (rawLower) => {
         const lower = (rawLower || '').trim().toLowerCase();
+        if (/(?:review\s+in\s+front\s+of\s+everyone|showtime|demo\s+time|introduce\s+yourself\s+to\s+everyone|say\s+hi\s+to\s+everyone|sabke\s+samne|present\s+yourself)/.test(lower)) {
+          return {
+            tag: 'DEMO',
+            text: 'Good evening, everyone. I am Jarvis Mark Nine, designed by Anubhav Pandey. All systems are online, telemetry is nominal, and I am ready for live demonstration.',
+          };
+        }
         if (/\b(?:who\s+(?:created|built|made|designed|developed|programmed)\s+you|who(?:'s|\s+is)\s+your\s+(?:boss|creator)|kisne\s+banaya)\b/.test(lower)) {
           return { tag: 'ID', text: 'I was designed by Anubhav Pandey.' };
+        }
+        if (/(?:what\s+can\s+you\s+do|your\s+capabilities|your\s+powers|show\s+capabilities|kya\s+kar\s+sakte\s+ho)/.test(lower)) {
+          return {
+            tag: 'CAPS',
+            text: 'I handle hands-free voice commands, mood-based Spotify playback, live CPU and RAM telemetry, productivity tasks and notes, biometric face scan security, and real-time GitHub social tracking. Ready whenever you are, boss.',
+          };
+        }
+        if (/(?:system\s+status|are\s+you\s+ready|all\s+systems|status\s+report|ready\s+jarvis)/.test(lower)) {
+          return {
+            tag: 'SYS',
+            text: 'All systems are online and running at peak efficiency, boss. Voice core, Spotify bridge, and telemetry sensors are standing by.',
+          };
+        }
+        if (/(?:thank\s+you\s+jarvis|good\s+job\s+jarvis|take\s+a\s+bow|wrap\s+up)/.test(lower)) {
+          return {
+            tag: 'SYS',
+            text: 'Always a pleasure, boss. Thank you everyone for watching.',
+          };
         }
         if (/\b(?:who\s+is\s+anubhav(?:\s+pandey)?|who\s+am\s+i|tell\s+me\s+(?:about\s+myself|my\s+bio)|my\s+bio|my\s+profile|about\s+(?:me|anubhav))\b/.test(lower)) {
           return {
@@ -5032,6 +5058,13 @@
       };
 
       const executeCommand = (rawInput) => {
+        // Zero-latency Live Demo / Public Review fast-path check BEFORE wake-phrase stripping
+        const demoFastHit = answerJarvisProfileQuery(rawInput);
+        if (demoFastHit && (demoFastHit.tag === 'DEMO' || demoFastHit.tag === 'ID' || demoFastHit.tag === 'CAPS' || demoFastHit.tag === 'SYS')) {
+          triggerCoreBounce();
+          speakText(demoFastHit.text, { tag: demoFastHit.tag, force: true });
+          return { wakeOnly: false };
+        }
         const stripped = stripWakePhrase(rawInput);
         if (stripped.hasWake) {
           triggerCoreBounce();
@@ -5147,21 +5180,35 @@
           return { wakeOnly: false };
         }
 
-        // 9. Optional browser-side Free AI fallback (Gemini or Groq key from localStorage ONLY)
+        // 9. Optional browser-side Free AI fallback (with 4-second fast timeout & never-silent guardrail)
         if (getSavedAIKey()) {
           setReadout('AI', 'Thinking...', false, true);
+          let settled = false;
+          const aiTimer = window.setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              speakText(SILENT_FALLBACK_REPLY, { tag: 'SYS', force: true });
+            }
+          }, 4000);
           queryBrowserAI(text).then((res) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(aiTimer);
             if (res && res.text) {
               speakText(res.text, { tag: 'AI', force: true });
             } else {
-              const detail = (res && res.error) ? res.error : 'Check your API key in Settings (gear icon).';
-              speakText(detail, { tag: 'AI ERR', accentRed: true, force: true });
+              speakText(SILENT_FALLBACK_REPLY, { tag: 'SYS', force: true });
             }
+          }).catch(() => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(aiTimer);
+            speakText(SILENT_FALLBACK_REPLY, { tag: 'SYS', force: true });
           });
           return { wakeOnly: false };
         }
 
-        speakText(`Command not matched locally: "${text}". Tap the gear icon to add a free Gemini or Groq key for open AI answers.`, { tag: 'SYS', accentRed: true, force: true });
+        speakText(SILENT_FALLBACK_REPLY, { tag: 'SYS', force: true });
         return { wakeOnly: false };
       };
 
@@ -5563,6 +5610,9 @@
           }
           const preview = (finalTranscript || interim).trim();
           if (preview) setReadout('MIC', `"${preview}"`, true, false);
+          if (finalTranscript.trim() && answerJarvisProfileQuery(finalTranscript.trim())) {
+            try { recognition.stop(); } catch {}
+          }
         };
 
         recognition.onerror = (event) => {

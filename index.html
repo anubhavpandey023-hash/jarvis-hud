@@ -1433,9 +1433,318 @@
       color: var(--red-bright);
     }
     .settings-btn--danger:hover { background: var(--red); color: #fff; }
+
+    /* ========================================================================
+       BIOMETRIC WEBAUTHN LOCK OVERLAY (Touch ID / Fingerprint)
+       ======================================================================== */
+    body.is-bio-locked {
+      overflow: hidden !important;
+    }
+    body.is-bio-locked .hud-shell {
+      filter: blur(18px) brightness(0.42);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .bio-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(0, 180, 255, 0.14) 0%, transparent 52%),
+        radial-gradient(circle at 72% 74%, rgba(255, 42, 75, 0.12) 0%, transparent 52%),
+        rgba(4, 7, 14, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      opacity: 1;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .bio-lock.is-granted {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .bio-card {
+      width: min(390px, 100%);
+      padding: 30px 24px 26px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 15px;
+      background: rgba(8, 13, 25, 0.82);
+      border: 1px solid rgba(0, 180, 255, 0.36);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 42px -12px rgba(0, 180, 255, 0.55);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bio-card.is-denied {
+      border-color: var(--red);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 46px -8px rgba(255, 42, 75, 0.78);
+      animation: bioShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .bio-card.is-success {
+      border-color: var(--ok);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), 0 0 54px -6px rgba(46, 242, 165, 0.75);
+    }
+
+    @keyframes bioShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-11px); }
+      36% { transform: translateX(10px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(5px); }
+      88% { transform: translateX(-2px); }
+    }
+
+    .bio-emblem {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: grid;
+      place-items: center;
+    }
+
+    .bio-emblem-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 180, 255, 0.62);
+      border-top-color: #00f0ff;
+      border-bottom-color: rgba(255, 42, 75, 0.55);
+      animation: spin 16s linear infinite;
+      transition: border-color 0.25s ease;
+    }
+
+    .bio-emblem-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 180, 255, 0.28) 0%, transparent 72%);
+      filter: blur(12px);
+      transition: background 0.25s ease;
+    }
+
+    .bio-card.is-denied .bio-emblem-ring {
+      border-color: rgba(255, 42, 75, 0.82);
+      animation-duration: 3s;
+    }
+    .bio-card.is-denied .bio-emblem-glow {
+      background: radial-gradient(circle, rgba(255, 42, 75, 0.45) 0%, transparent 72%);
+    }
+    .bio-card.is-success .bio-emblem-ring {
+      border-color: var(--ok);
+      animation-duration: 2.5s;
+    }
+    .bio-card.is-success .bio-emblem-glow {
+      background: radial-gradient(circle, rgba(46, 242, 165, 0.5) 0%, transparent 72%);
+    }
+
+    .bio-fp-icon {
+      position: relative;
+      z-index: 2;
+      color: #67d8ff;
+      filter: drop-shadow(0 0 12px rgba(0, 180, 255, 0.8));
+      transition: color 0.25s ease, filter 0.25s ease;
+    }
+    .bio-card.is-denied .bio-fp-icon {
+      color: var(--red-bright);
+      filter: drop-shadow(0 0 14px rgba(255, 42, 75, 0.92));
+    }
+    .bio-card.is-success .bio-fp-icon {
+      color: var(--ok);
+      filter: drop-shadow(0 0 16px rgba(46, 242, 165, 0.95));
+    }
+
+    .bio-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #e8f8ff;
+    }
+
+    .bio-status {
+      margin: 0;
+      min-height: 1.4em;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .bio-status.is-denied {
+      color: var(--red-bright);
+      font-weight: 700;
+      text-shadow: 0 0 12px rgba(255, 42, 75, 0.72);
+    }
+    .bio-status.is-success {
+      color: var(--ok);
+      font-weight: 700;
+      text-shadow: 0 0 14px rgba(46, 242, 165, 0.8);
+    }
+
+    .bio-timer {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid var(--red-line);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--red-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .bio-timer[hidden] { display: none; }
+
+    .bio-btn-action {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--blue);
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.24), rgba(0, 102, 204, 0.24));
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 22px -6px rgba(0, 180, 255, 0.65);
+      transition: transform 0.24s var(--ease-spring), background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .bio-btn-action:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.02);
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.4), rgba(0, 102, 204, 0.36));
+    }
+    .bio-btn-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(255, 42, 75, 0.45);
+      box-shadow: none;
+    }
+
+    .bio-subnote {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      line-height: 1.45;
+      color: rgba(178, 206, 232, 0.56);
+    }
+
+    .bio-pass-toggle {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 180, 255, 0.34);
+      background: rgba(0, 180, 255, 0.08);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .bio-pass-toggle:hover:not(:disabled) {
+      background: rgba(0, 180, 255, 0.18);
+      border-color: var(--blue);
+    }
+    .bio-pass-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .bio-pass-form {
+      width: 100%;
+      display: flex;
+      gap: 7px;
+    }
+    .bio-pass-form[hidden] { display: none; }
+
+    .bio-pass-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-line);
+      background: rgba(4, 8, 17, 0.9);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .bio-pass-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.16); }
+    .bio-pass-input:disabled { opacity: 0.45; }
+
+    .bio-pass-submit {
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .bio-pass-submit:hover:not(:disabled) { background: var(--blue); color: #04070e; }
+    .bio-pass-submit:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
-<body>
+<body class="is-bio-locked">
+  <!-- Full-Screen Jarvis WebAuthn Biometric Lock Screen Overlay -->
+  <div class="bio-lock" id="bio-lock" role="dialog" aria-modal="true" aria-labelledby="bio-title">
+    <div class="bio-card" id="bio-card">
+      <div class="bio-emblem" aria-hidden="true">
+        <div class="bio-emblem-glow"></div>
+        <div class="bio-emblem-ring"></div>
+        <svg class="bio-fp-icon" viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+          <path d="M2 12a10 10 0 0 1 18-6" />
+          <path d="M2 16h.01" />
+          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+        </svg>
+      </div>
+      <h2 class="bio-title" id="bio-title">J.A.R.V.I.S. SECURITY</h2>
+      <p class="bio-status" id="bio-status">Biometric verification required</p>
+      <div class="bio-timer" id="bio-timer" hidden>05:00</div>
+      <button type="button" class="bio-btn-action" id="bio-action-btn">AUTHENTICATE</button>
+      <button type="button" class="bio-pass-toggle" id="bio-passcode-toggle">USE PASSCODE</button>
+      <form class="bio-pass-form" id="bio-passcode-form" hidden>
+        <input
+          type="password"
+          class="bio-pass-input"
+          id="bio-passcode-input"
+          placeholder="Enter fallback passcode..."
+          autocomplete="off"
+          aria-label="Fallback passcode"
+        />
+        <button type="submit" class="bio-pass-submit" id="bio-passcode-submit">Unlock</button>
+      </form>
+      <button type="button" class="settings-btn" id="bio-fallback-btn" hidden>Continue in Local Preview</button>
+      <p class="bio-subnote" id="bio-subnote">MacBook Touch ID only &middot; SHA-256 fallback passcode &middot; Zero plain-text secrets.</p>
+    </div>
+  </div>
+
   <div class="hud-grid" aria-hidden="true"></div>
   <div class="hud-scanlines" aria-hidden="true"></div>
   <div class="hud-sweep" aria-hidden="true"></div>
@@ -3144,7 +3453,422 @@
         }
       };
 
-      window.requestAnimationFrame(tickBoot);
+      /* ---------- 11. WebAuthn MacBook Touch ID Only + SHA-256 Fallback Passcode ---------- */
+      const WEBAUTHN_ID_KEY = 'jarvis_webauthn_id';
+      const WEBAUTHN_LOCK_KEY = 'jarvis_webauthn_lock_until';
+      const FALLBACK_HASH_KEY = 'jarvis_fallback_hash';
+      const FALLBACK_ATTEMPTS_KEY = 'jarvis_passcode_attempts';
+      const MAX_PASSCODE_ATTEMPTS = 3;
+      const LOCKOUT_MS = 5 * 60 * 1000;
+
+      const bioLockEl = document.getElementById('bio-lock');
+      const bioCardEl = document.getElementById('bio-card');
+      const bioStatusEl = document.getElementById('bio-status');
+      const bioTimerEl = document.getElementById('bio-timer');
+      const bioActionBtn = document.getElementById('bio-action-btn');
+      const bioPassToggle = document.getElementById('bio-passcode-toggle');
+      const bioPassForm = document.getElementById('bio-passcode-form');
+      const bioPassInput = document.getElementById('bio-passcode-input');
+      const bioPassSubmit = document.getElementById('bio-passcode-submit');
+      const bioFallbackBtn = document.getElementById('bio-fallback-btn');
+      const bioSubnoteEl = document.getElementById('bio-subnote');
+      let lockoutInterval = null;
+
+      const bytesToBase64Url = (buffer) => {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i += 1) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+      };
+
+      const base64UrlToBytes = (b64url) => {
+        const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+        const binary = atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      };
+
+      const sha256Hex = async (plainText) => {
+        const bytes = new TextEncoder().encode(plainText);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      };
+
+      const formatCountdown = (ms) => {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      };
+
+      const isWebAuthnSupported = () => (
+        Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && navigator.credentials.create)
+      );
+
+      const hasSubtleCrypto = () => Boolean(window.isSecureContext && window.crypto && crypto.subtle);
+
+      const getSavedCredentialId = () => {
+        try { return (localStorage.getItem(WEBAUTHN_ID_KEY) || '').trim(); } catch { return ''; }
+      };
+
+      const getSavedFallbackHash = () => {
+        try { return (localStorage.getItem(FALLBACK_HASH_KEY) || '').trim().toLowerCase(); } catch { return ''; }
+      };
+
+      const getFailedAttempts = () => {
+        try {
+          const val = Number(localStorage.getItem(FALLBACK_ATTEMPTS_KEY) || '0');
+          return Number.isFinite(val) && val >= 0 ? val : 0;
+        } catch { return 0; }
+      };
+
+      const setFailedAttempts = (count) => {
+        try {
+          if (count > 0) localStorage.setItem(FALLBACK_ATTEMPTS_KEY, String(count));
+          else localStorage.removeItem(FALLBACK_ATTEMPTS_KEY);
+        } catch {}
+      };
+
+      const getLockoutExpiry = () => {
+        try {
+          const val = Number(localStorage.getItem(WEBAUTHN_LOCK_KEY) || '0');
+          return Number.isFinite(val) ? val : 0;
+        } catch {
+          return 0;
+        }
+      };
+
+      const setLockoutExpiry = (ts) => {
+        try {
+          if (ts > 0) localStorage.setItem(WEBAUTHN_LOCK_KEY, String(ts));
+          else localStorage.removeItem(WEBAUTHN_LOCK_KEY);
+        } catch {}
+      };
+
+      const setControlsDisabled = (disabled) => {
+        bioActionBtn.disabled = disabled;
+        bioPassToggle.disabled = disabled;
+        bioPassInput.disabled = disabled;
+        bioPassSubmit.disabled = disabled;
+      };
+
+      const unlockHud = (message = 'ACCESS GRANTED \u2022 WELCOME, SIR') => {
+        if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
+        setLockoutExpiry(0);
+        setFailedAttempts(0);
+        bioCardEl.classList.remove('is-denied');
+        bioCardEl.classList.add('is-success');
+        bioStatusEl.className = 'bio-status is-success';
+        bioStatusEl.textContent = message;
+        bioTimerEl.hidden = true;
+        setControlsDisabled(true);
+
+        window.setTimeout(() => {
+          document.body.classList.remove('is-bio-locked');
+          if (bioLockEl) {
+            bioLockEl.classList.add('is-granted');
+            window.setTimeout(() => bioLockEl.remove(), 480);
+          }
+          window.requestAnimationFrame(tickBoot);
+        }, 700);
+      };
+
+      const shakeCard = () => {
+        bioCardEl.classList.remove('is-denied');
+        void bioCardEl.offsetWidth;
+        bioCardEl.classList.add('is-denied');
+      };
+
+      const syncLockoutTimer = () => {
+        const expiry = getLockoutExpiry();
+        const remaining = expiry - Date.now();
+        if (remaining <= 0) {
+          if (lockoutInterval) { window.clearInterval(lockoutInterval); lockoutInterval = null; }
+          setLockoutExpiry(0);
+          bioTimerEl.hidden = true;
+          bioCardEl.classList.remove('is-denied');
+          setControlsDisabled(false);
+          if (getSavedCredentialId()) {
+            bioStatusEl.className = 'bio-status';
+            bioStatusEl.textContent = 'Lockout expired — ready to verify';
+            bioActionBtn.textContent = 'RETRY AUTHENTICATION';
+          }
+          return false;
+        }
+
+        bioCardEl.classList.add('is-denied');
+        bioStatusEl.className = 'bio-status is-denied';
+        bioStatusEl.textContent = 'ACCESS DENIED';
+        bioTimerEl.hidden = false;
+        bioTimerEl.textContent = formatCountdown(remaining);
+        setControlsDisabled(true);
+        bioActionBtn.textContent = 'LOCKED';
+        if (!lockoutInterval) {
+          lockoutInterval = window.setInterval(syncLockoutTimer, 1000);
+        }
+        return true;
+      };
+
+      const triggerAccessDenied = (reason) => {
+        setLockoutExpiry(Date.now() + LOCKOUT_MS);
+        setFailedAttempts(0);
+        shakeCard();
+        if (reason) bioSubnoteEl.textContent = reason;
+        syncLockoutTimer();
+      };
+
+      const syncPasscodeUI = () => {
+        const hasHash = Boolean(getSavedFallbackHash());
+        bioPassToggle.textContent = hasHash ? 'USE PASSCODE' : 'SET FALLBACK PASSCODE';
+        bioPassInput.placeholder = hasHash ? 'Enter fallback passcode...' : 'Create fallback passcode (min 4 chars)...';
+        bioPassSubmit.textContent = hasHash ? 'Unlock' : 'Save';
+      };
+
+      const registerFingerprint = async () => {
+        if (!isWebAuthnSupported()) {
+          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          bioFallbackBtn.hidden = false;
+          return;
+        }
+        try {
+          bioActionBtn.disabled = true;
+          bioStatusEl.className = 'bio-status';
+          bioStatusEl.textContent = 'Touch MacBook Touch ID sensor to register...';
+
+          const host = window.location.hostname;
+          const rp = { name: 'Jarvis AI HUD' };
+          if (host && host !== '' && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+            rp.id = host;
+          }
+
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              rp,
+              user: {
+                id: crypto.getRandomValues(new Uint8Array(16)),
+                name: 'anubhav@jarvis.local',
+                displayName: 'Anubhav Pandey',
+              },
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 },
+                { type: 'public-key', alg: -257 },
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required',
+                residentKey: 'discouraged',
+                requireResidentKey: false,
+              },
+              timeout: 60000,
+              attestation: 'none',
+            },
+          });
+
+          if (!credential || !credential.rawId) {
+            throw new Error('No local Touch ID credential returned.');
+          }
+          const credId = bytesToBase64Url(credential.rawId);
+          try { localStorage.setItem(WEBAUTHN_ID_KEY, credId); } catch {}
+          unlockHud('TOUCH ID REGISTERED \u2022 WELCOME, SIR');
+        } catch (err) {
+          bioActionBtn.disabled = false;
+          bioStatusEl.className = 'bio-status is-denied';
+          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          bioSubnoteEl.textContent = err?.message || 'Ensure MacBook Touch ID is enabled for this browser.';
+        }
+      };
+
+      const authenticateFingerprint = async () => {
+        if (syncLockoutTimer()) return;
+        const savedId = getSavedCredentialId();
+        if (!savedId) {
+          await registerFingerprint();
+          return;
+        }
+        if (!isWebAuthnSupported()) {
+          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          return;
+        }
+        try {
+          if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+            const hasLocalPlatform = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            if (!hasLocalPlatform) {
+              bioStatusEl.className = 'bio-status is-denied';
+              bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+              bioPassForm.hidden = false;
+              bioPassInput.focus();
+              return;
+            }
+          }
+
+          bioActionBtn.disabled = true;
+          bioStatusEl.className = 'bio-status';
+          bioStatusEl.textContent = 'Scan MacBook Touch ID...';
+
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              allowCredentials: [
+                {
+                  id: base64UrlToBytes(savedId),
+                  type: 'public-key',
+                  transports: ['internal'],
+                },
+              ],
+              userVerification: 'required',
+              hints: ['client-device'],
+              timeout: 60000,
+            },
+          });
+
+          if (!assertion) {
+            throw new Error('Verification returned empty assertion.');
+          }
+          unlockHud('ACCESS GRANTED \u2022 WELCOME, SIR');
+        } catch (err) {
+          triggerAccessDenied('Use MacBook Touch ID or enter Fallback Passcode. Lockout active for 5 minutes.');
+        }
+      };
+
+      const handlePasscodeSubmit = async (e) => {
+        e.preventDefault();
+        if (syncLockoutTimer()) return;
+        if (!hasSubtleCrypto()) {
+          bioStatusEl.textContent = 'SHA-256 Web Crypto requires HTTPS or localhost.';
+          return;
+        }
+        const entered = bioPassInput.value;
+        if (!entered) return;
+
+        const savedHash = getSavedFallbackHash();
+        if (!savedHash) {
+          if (entered.length < 4) {
+            shakeCard();
+            bioStatusEl.className = 'bio-status is-denied';
+            bioStatusEl.textContent = 'Passcode must be at least 4 characters';
+            return;
+          }
+          const newHash = await sha256Hex(entered);
+          try { localStorage.setItem(FALLBACK_HASH_KEY, newHash); } catch {}
+          bioPassInput.value = '';
+          syncPasscodeUI();
+          bioCardEl.classList.remove('is-denied');
+          bioStatusEl.className = 'bio-status is-success';
+          bioStatusEl.textContent = 'Fallback passcode saved (SHA-256)';
+          bioSubnoteEl.textContent = 'Only the SHA-256 hash is stored locally in your browser.';
+          return;
+        }
+
+        const enteredHash = await sha256Hex(entered);
+        bioPassInput.value = '';
+        if (enteredHash === savedHash) {
+          unlockHud('ACCESS GRANTED \u2022 WELCOME, SIR');
+          return;
+        }
+
+        const attempts = getFailedAttempts() + 1;
+        if (attempts >= MAX_PASSCODE_ATTEMPTS) {
+          triggerAccessDenied('3 incorrect passcode attempts. Locked out for 5 minutes.');
+          return;
+        }
+        setFailedAttempts(attempts);
+        shakeCard();
+        bioStatusEl.className = 'bio-status is-denied';
+        bioStatusEl.textContent = `INCORRECT PASSCODE (${attempts}/${MAX_PASSCODE_ATTEMPTS})`;
+      };
+
+      const initBiometricLock = async () => {
+        syncPasscodeUI();
+
+        bioPassToggle.addEventListener('click', () => {
+          if (syncLockoutTimer()) return;
+          bioPassForm.hidden = !bioPassForm.hidden;
+          if (!bioPassForm.hidden) bioPassInput.focus();
+        });
+        bioPassForm.addEventListener('submit', handlePasscodeSubmit);
+
+        // Local file:// autolaunch bypasses lock since WebAuthn/SubtleCrypto require HTTPS/localhost
+        if (!isWebAuthnSupported()) {
+          bioStatusEl.className = 'bio-status';
+          bioStatusEl.textContent = 'Use MacBook Touch ID or enter Fallback Passcode.';
+          bioSubnoteEl.textContent = 'Biometric & SHA-256 passcode lock activate automatically on HTTPS (GitHub Pages) or localhost.';
+          bioActionBtn.hidden = true;
+          bioPassToggle.hidden = !hasSubtleCrypto();
+          bioFallbackBtn.hidden = false;
+          bioFallbackBtn.addEventListener('click', () => unlockHud('LOCAL PREVIEW UNLOCKED'));
+          if (window.location.protocol === 'file:' && isAutoLaunch) {
+            unlockHud('LOCAL BOOT \u2022 WELCOME, SIR');
+          }
+          return;
+        }
+
+        const savedId = getSavedCredentialId();
+        let hasLocalTouchId = true;
+        if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+          try {
+            hasLocalTouchId = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          } catch {}
+        }
+
+        if (!savedId) {
+          bioActionBtn.textContent = 'REGISTER FINGERPRINT (FIRST TIME)';
+          bioStatusEl.textContent = hasLocalTouchId
+            ? 'First-time MacBook Touch ID setup'
+            : 'Use MacBook Touch ID or enter Fallback Passcode.';
+        } else {
+          bioActionBtn.textContent = 'AUTHENTICATE';
+          bioStatusEl.textContent = hasLocalTouchId
+            ? 'Locked — verify with MacBook Touch ID'
+            : 'Use MacBook Touch ID or enter Fallback Passcode.';
+          if (!hasLocalTouchId) bioPassForm.hidden = false;
+          syncLockoutTimer();
+        }
+
+        bioActionBtn.addEventListener('click', () => {
+          if (getSavedCredentialId()) authenticateFingerprint();
+          else registerFingerprint();
+        });
+      };
+
+      initBiometricLock();
+
+      /* ---------- 10. Optional Live Backend State Sync (via hud_server.py /state.json) ---------- */
+      let liveStateActive = /^https?:$/i.test(window.location.protocol);
+      let lastLiveStamp = 0;
+      const LIVE_LABELS = {
+        idle: 'STANDBY',
+        listening: 'LISTENING',
+        thinking: 'THINKING',
+        speaking: 'SPEAKING',
+      };
+      const pollBackendState = async () => {
+        if (!liveStateActive) return;
+        try {
+          const resp = await fetch('./state.json', { cache: 'no-store' });
+          if (resp.status === 404) { liveStateActive = false; return; }
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (!data || !LIVE_LABELS[data.state] || data.updated_at === lastLiveStamp) return;
+          lastLiveStamp = data.updated_at;
+          document.body.classList.toggle('is-listening', data.state === 'listening');
+          document.body.classList.toggle('is-speaking', data.state === 'speaking');
+          statusTextEl.textContent = LIVE_LABELS[data.state];
+          coreLedEl.classList.toggle('led--red', data.state === 'listening' || data.state === 'thinking');
+          if (data.text) setReadout(data.state.toUpperCase(), data.text, data.state === 'listening' || data.state === 'thinking', false);
+        } catch {
+          liveStateActive = false;
+        }
+      };
+      if (liveStateActive) {
+        pollBackendState();
+        window.setInterval(() => { if (liveStateActive) pollBackendState(); }, 200);
+      }
     })();
   </script>
 </body>
